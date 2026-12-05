@@ -112,6 +112,7 @@ new THREE.GLTFLoader().load('model.glb', gl => {
     o.castShadow = true; o.receiveShadow = true;
     const mn = (o.material.name || '');
     if (mn === 'primary' || mn === 'primary.001') { o.material = paint; bodyMeshes.push(o); }
+    if (o.name.startsWith('chrome.001')) o.material = new THREE.MeshPhysicalMaterial({ color: 0xe4e6ea, metalness: .65, roughness: .28, clearcoat: 1 });   // задний значок T — светлый хром
     if (o.name.startsWith('door_lf_glass')) glassFL.push(o);
     if (o.name.startsWith('door_rf_glass')) glassFR.push(o);
     if (/^wheels(\.001)?_wheels\.6/.test(o.name)) o.visible = false;   // спицы штатных дисков — под колпаком не видны
@@ -175,6 +176,55 @@ new THREE.GLTFLoader().load('model.glb', gl => {
     a.rotation.y = Math.PI / 2; a.rotateX(s * .16);      // плоскость рога вдоль потока (u -> вперёд, -Z), верх чуть наружу
     scene.add(a); anchor[s] = best.point.clone();
   }
+
+  // ---------- надпись вокруг заднего значка T: «FELIZ NA[T]AL» ----------
+  function glyph(c, H, w, st) {
+    const g = st * .75, sh = [], R = (x, y, ww, hh) => sh.push([[x, y], [x + ww, y], [x + ww, y + hh], [x, y + hh]]);
+    const D = (x0, y0, x1, y1) => { const sw = st / Math.sin(Math.atan2(Math.abs(y1 - y0), Math.abs(x1 - x0))); sh.push([[x0, y0], [x0 + sw, y0], [x1 + sw, y1], [x1, y1]]); };
+    if (c === 'A') { const sw = st / Math.sin(Math.atan2(H, w / 2)), yi = H * (w / 2 - sw) / (w / 2 - sw / 2);
+      sh.push([[0, 0], [sw, 0], [w / 2, yi], [w - sw, 0], [w, 0], [w / 2 + sw / 2, H], [w / 2 - sw / 2, H]]); }
+    else if (c === 'N') { R(0, 0, st, H); R(w - st, 0, st, H); D(0.05 * st, H, w - st * 1.05 - (st / Math.sin(Math.atan2(H, w - 2 * st))) + st, 0); sh[sh.length - 1] = [[0, H], [st * 1.25, H], [w - st * .02, 0], [w - st * 1.27, 0]]; }
+    else if (c === 'L') { R(0, 0, st, H); R(st + g, 0, w - st - g, st); }
+    else if (c === 'E') { R(0, 0, w, st); R(0, H / 2 - st / 2, w, st); R(0, H - st, w, st); }
+    else if (c === 'F') { R(0, 0, st, H - st - g); R(0, H - st, w, st); R(st + g, H / 2 - st / 2, w * .8 - st - g, st); }
+    else if (c === 'I') R(0, 0, st, H);
+    else if (c === 'Z') { R(0, H - st, w, st); R(0, 0, w, st); sh.push([[w - st * 1.3, H - st], [w, H - st], [st * 1.3, st], [0, st]]); }
+    return sh;
+  }
+  const adv = (c, w, st) => c === ' ' ? w * .55 : c === 'I' ? st : w;
+  const letterMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f5f1, roughness: .35, clearcoat: .5 });
+  function placeLine(str, H, w, st, track, x0, yc, align) {   // align: 'right' — строка кончается в x0
+    let tot = 0; for (const c of str) tot += adv(c, w, st) + track; tot -= track;
+    let x = align === 'right' ? x0 - tot : align === 'center' ? x0 - tot / 2 : x0;
+    for (const c of str) {
+      const a = adv(c, w, st);
+      if (c !== ' ') {
+        const cx = x + a / 2, h = hitList(bodyMeshes, V3(cx, yc, 5), V3(0, 0, -1))[0];
+        if (h) {
+          const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+          for (const poly of glyph(c, H, w, st)) {
+            const shp = new THREE.Shape(poly.map(([px, py]) => new THREE.Vector2(px - a / 2, py - H / 2)));
+            const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shp, { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: .0005, bevelSegments: 2 }), letterMat);
+            m.position.copy(h.point).addScaledVector(n, .0018); m.lookAt(m.position.clone().add(n)); m.rotateZ(0);
+            // lookAt даёт +Z по нормали; ось X буквы — вдоль машины поперёк (мир -X при взгляде сзади)
+            m.rotateY(0); m.castShadow = true; scene.add(m);
+          }
+        }
+      }
+      x += a + track;
+    }
+  }
+  const LT = P.get('letters');
+  if (LT) {
+    const tC = 1.014, tW = .054;
+    if (LT === 'big') {      // только NA [T] AL — в рост значка
+      const H = .095, w = .078, st = .016, tr = .022;
+      placeLine('NA', H, w, st, tr, -(tW + .014), tC, 'right'); placeLine('AL', H, w, st, tr, tW + .014, tC, 'left');
+    } else {                 // одной строкой
+      const H = .056, w = .046, st = .0095, tr = .011;
+      placeLine('FELIZ NA', H, w, st, tr, -(tW + .016), tC, 'right'); placeLine('AL', H, w, st, tr, tW + .016, tC, 'left');
+    }
+  }
   window.ANCH = { L: anchor[-1], R: anchor[1], nose: nose.position.clone() };
 
   const v = P.get('view') || 'hero', A = anchor[-1], N = nose.position;
@@ -188,6 +238,9 @@ new THREE.GLTFLoader().load('model.glb', gl => {
     nose: [V3(N.x - .9, N.y + .35, N.z - 1.25), V3(N.x, N.y - .02, N.z + .05)],
     top: [V3(-2.6, 3.4, -3.4), V3(0, 1.0, -.1)],
     wheel: [V3(-2.5, .5, -1.95), V3(-1.06, .373, -1.757)],
+    back: [V3(.0, 1.25, 5.6), V3(0, .9, 2.4)],
+    back34: [V3(-2.6, 1.5, 5.4), V3(0, .92, 2.2)],
+    backc: [V3(0, 1.1, 4.3), V3(0, .97, 2.4)],
     mirror: [V3(A.x - .85, A.y + .22, A.z - .7), V3(A.x, A.y + .05, A.z + .02)]
   }[v];
   cam.position.copy(views[0]); cam.lookAt(views[1]); cam.updateProjectionMatrix();
