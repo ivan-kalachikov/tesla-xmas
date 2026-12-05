@@ -141,7 +141,22 @@ new THREE.GLTFLoader().load('model.glb', gl => {
   // рога: на верхней кромке передних стёкол, у задней стойки двери
   const style = P.get('style') || 'cyber', color = P.get('color') || 'white', size = +P.get('size') || 26;
   const anchor = {};
-  for (const [s, list] of [[-1, glassFL], [1, glassFR]]) {
+  if (P.get('mount') === 'mirror') for (const s of [-1, 1]) {
+    // самая высокая точка корпуса зеркала: площадка с VHB и рог на ней
+    let best = null;
+    for (let x = .95; x < 1.2; x += .005) for (let z = -.9; z < -.6; z += .005) {
+      const h = hitList(bodyMeshes, V3(s * x, 2, z), V3(0, -1, 0))[0];
+      if (h && h.point.y > .95 && h.point.y < 1.3 && (!best || h.point.y > best.point.y)) best = h;
+    }
+    const m = amat(color, 'smooth');
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .004, 40), m); pad.scale.set(.035, 1, .06);
+    pad.position.copy(best.point).add(V3(0, .0015, .006)); pad.castShadow = true; scene.add(pad);
+    const a = new THREE.Group(), am = amat(color, style);
+    for (const g of antlerGeoms(style, size)) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
+    a.position.copy(best.point).add(V3(0, .004, .006)); a.rotation.y = Math.PI / 2;
+    scene.add(a); anchor[s] = best.point.clone();
+  }
+  else for (const [s, list] of [[-1, glassFL], [1, glassFR]]) {
     let best = null;
     for (let y = 1.6; y > 1.1; y -= .002) { const h = hitList(list, V3(s * 3, y, +P.get('az') || -.3), V3(-s, 0, 0))[0]; if (h) { best = h; break; } }
     const n = best.face.normal.clone().transformDirection(best.object.matrixWorld); if (n.x * s < 0) n.negate();
@@ -172,7 +187,8 @@ new THREE.GLTFLoader().load('model.glb', gl => {
     clip: [V3(A.x - 1.0, A.y + .12, A.z - .75), V3(A.x, A.y + .07, A.z)],
     nose: [V3(N.x - .9, N.y + .35, N.z - 1.25), V3(N.x, N.y - .02, N.z + .05)],
     top: [V3(-2.6, 3.4, -3.4), V3(0, 1.0, -.1)],
-    wheel: [V3(-2.5, .5, -1.95), V3(-1.06, .373, -1.757)]
+    wheel: [V3(-2.5, .5, -1.95), V3(-1.06, .373, -1.757)],
+    mirror: [V3(A.x - .85, A.y + .22, A.z - .7), V3(A.x, A.y + .05, A.z + .02)]
   }[v];
   cam.position.copy(views[0]); cam.lookAt(views[1]); cam.updateProjectionMatrix();
   R.render(scene, cam); document.title = 'done';
