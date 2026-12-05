@@ -217,7 +217,12 @@ new THREE.GLTFLoader().load('model.glb', gl => {
   const LT = P.get('letters');
   if (LT) {
     const tC = 1.014, tW = .054;
-    if (LT === 'big') {      // только NA [T] AL — в рост значка
+    if (LT === 'two') {      // FELIZ над значком (по кромке крышки), NA [T] AL — в рост значка
+      const H = .092, w = .076, st = .0155, tr = .02;
+      placeLine('NA', H, w, st, tr, -(tW + .014), tC - .002, 'right'); placeLine('AL', H, w, st, tr, tW + .014, tC - .002, 'left');
+      const fh = +P.get('fh') || .042;
+      placeLine('FELIZ', fh, fh * .82, fh * .17, fh * .25, 0, +P.get('fy') || 1.098, 'center');
+    } else if (LT === 'big') {      // только NA [T] AL — в рост значка
       const H = .095, w = .078, st = .016, tr = .022;
       placeLine('NA', H, w, st, tr, -(tW + .014), tC, 'right'); placeLine('AL', H, w, st, tr, tW + .014, tC, 'left');
     } else {                 // одной строкой
