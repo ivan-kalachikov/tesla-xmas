@@ -191,10 +191,19 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     const fwd = V3(0, 0, -1).sub(n.clone().multiplyScalar(-n.z)).normalize();
     const pad = new THREE.Mesh(new THREE.BoxGeometry(pw, .004, pl), m);
     pad.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd.clone().cross(n).normalize().negate(), n, fwd.clone().negate()));
-    pad.position.copy(best.point).addScaledVector(n, .002); pad.castShadow = true; scene.add(pad);
+    pad.position.copy(best.point).addScaledVector(n, .002); pad.castShadow = true;
+    const org = P.get('base') === 'org';
+    if (org) {   // база-«капля»: низкий обтекаемый бугорок по стеклу + пенёк, на нём корона рога (байонет: вставить и повернуть до щелчка)
+      const mg = new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2);
+      const mound = new THREE.Mesh(mg, m); mound.quaternion.copy(pad.quaternion); mound.scale.set(pw / 2, .011, pl / 2);
+      mound.position.copy(best.point).addScaledVector(fwd, -.008); mound.castShadow = true; scene.add(mound);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(.0105, .016, .016, 40), m); ped.position.copy(best.point).add(V3(0, .016, 0)); ped.castShadow = true; scene.add(ped);
+      const burr = new THREE.Mesh(new THREE.TorusGeometry(.0115, .0038, 14, 40), amat(color, 'smooth')); burr.rotation.x = Math.PI / 2;
+      burr.position.copy(best.point).add(V3(0, .0255, 0)); burr.castShadow = true; scene.add(burr);
+    } else scene.add(pad);
     const wh = sock ? .034 : .022, wedge = new THREE.Mesh(new THREE.BoxGeometry(sock ? .04 : .03, wh, sock ? .075 : .045), m);
-    wedge.position.copy(best.point).add(V3(0, wh / 2 - .002, 0)); wedge.castShadow = true; scene.add(wedge);
-    if (sock) {   // ласточкин хвост вдоль потока: рог вдвигается спереди назад до упора, защёлка спереди
+    wedge.position.copy(best.point).add(V3(0, wh / 2 - .002, 0)); wedge.castShadow = true; if (!org) scene.add(wedge);
+    if (sock && !org) {   // ласточкин хвост вдоль потока: рог вдвигается спереди назад до упора, защёлка спереди
       const am0 = amat(color, 'smooth');
       const ten = new THREE.Mesh(new THREE.BoxGeometry(.022, .012, .06), am0); ten.position.copy(best.point).add(V3(0, wh - .002 + .006, .004)); scene.add(ten);
       const stop = new THREE.Mesh(new THREE.BoxGeometry(.04, .012, .006), m); stop.position.copy(best.point).add(V3(0, wh - .002 + .006, .0375)); scene.add(stop);
@@ -205,7 +214,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
       inner.rotation.z = (+P.get('ath') || 70) * Math.PI / 180;   // наклон: ствол назад, надглазный вперёд
       const sc = size / 100; inner.scale.set(sc, sc, sc * s); a.add(inner);
     } else for (const g of (P.get('ant') && /^(3d|rd)/.test(P.get('ant')) ? antlerGeoms3(style, size, s) : antlerGeoms(style, size))) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
-    a.position.copy(best.point).add(V3(0, sock ? .042 : .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * (P.get('tilt') ? +P.get('tilt') * Math.PI / 180 : .12));   // наклон наружу вокруг оси потока
+    a.position.copy(best.point).add(V3(0, org ? .027 : sock ? .042 : .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * (P.get('tilt') ? +P.get('tilt') * Math.PI / 180 : .12));   // наклон наружу вокруг оси потока
     scene.add(a); anchor[s] = best.point.clone();
   }
   else if (P.get('mount') === 'mirror') for (const s of [-1, 1]) {
@@ -333,7 +342,8 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     backc: [V3(0, 1.1, 4.3), V3(0, .97, 2.4)],
     mirror: [V3(A.x - .85, A.y + .22, A.z - .7), V3(A.x, A.y + .05, A.z + .02)],
     wsc: [V3(A.x - 1.1, A.y + .35, A.z - 1.1), V3(A.x + .1, A.y + .05, A.z)],
-    frontc: [V3(0, 1.85, -3.9), V3(0, 1.55, -.45)]
+    frontc: [V3(0, 1.85, -3.9), V3(0, 1.55, -.45)],
+    basec: [V3(A.x - .42, A.y + .16, A.z - .38), V3(A.x, A.y + .07, A.z)]
   }[v];
   cam.position.copy(views[0]); cam.lookAt(views[1]); cam.updateProjectionMatrix();
   R.render(scene, cam); document.title = 'done';
