@@ -46,6 +46,38 @@ function antlerGeoms(style, sizeCm) {
   }
   return out;
 }
+// объёмный рог: u — вперёд, v — вверх, w — наружу (как у северного оленя: ствол уходит назад и в сторону, верх загибается вперёд)
+const SK3 = [{"p": [[0, -4, 0], [0, 0, 0], [-2.2, 5, 2.2], [-4.6, 10, 4.6], [-5.6, 15, 6.4], [-4.6, 19.5, 7.2], [-2.2, 23, 6.4], [1, 24.6, 4.6]], "r": [1.45, 1.45, 1.3, 1.15, 1, 0.85, 0.7, 0.5]}, {"p": [[-0.6, 2.6, 0.4], [2.4, 4.6, -0.4], [5.6, 4.2, -0.9]], "r": [0.95, 0.8, 0.5]}, {"p": [[2.4, 4.6, -0.4], [4.4, 7.3, -0.1]], "r": [0.7, 0.45]}, {"p": [[-4, 8.6, 3.8], [-1.5, 11.2, 3], [0.6, 14.2, 2.4]], "r": [0.85, 0.7, 0.48]}, {"p": [[-5.5, 13.6, 6], [-2.8, 16.2, 4.8], [-1.2, 19.2, 4.4]], "r": [0.8, 0.65, 0.45]}, {"p": [[-5.2, 17.6, 7], [-8.2, 20.2, 8.6], [-9, 23.3, 9.4]], "r": [0.7, 0.55, 0.4]}, {"p": [[-2.2, 23, 6.4], [-1.6, 26, 7.8]], "r": [0.55, 0.4]}];
+function sweep3(pts, rs, sides, aspect, tipLen) {
+  const pos = [], idx = [], Z = V3(0, 0, 1), n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(), b = t.clone().cross(Z).normalize(), nn = b.clone().cross(t).normalize();
+    for (let k = 0; k < sides; k++) { const a = k / sides * Math.PI * 2, c = Math.cos(a) * rs[i], sn = Math.sin(a) * rs[i] * aspect; pos.push(pts[i].x + b.x * c + nn.x * sn, pts[i].y + b.y * c + nn.y * sn, pts[i].z + b.z * c + nn.z * sn); }
+  }
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < sides; k++) { const a = i * sides + k, b = i * sides + (k + 1) % sides; idx.push(a, b, b + sides, a, b + sides, a + sides); }
+  const end = pts[n - 1].clone().add(pts[n - 1].clone().sub(pts[n - 2]).normalize().multiplyScalar(tipLen));
+  const s0 = pos.length / 3; pos.push(pts[0].x, pts[0].y, pts[0].z, end.x, end.y, end.z);
+  for (let k = 0; k < sides; k++) { idx.push(s0, (k + 1) % sides, k); const o = (n - 1) * sides; idx.push(s0 + 1, o + k, o + (k + 1) % sides); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+}
+function antlerGeoms3(style, sizeCm, side) {
+  const k = sizeCm / 28.5 * .01, out = [];
+  for (const br of SK3) {
+    let pts = br.p.map(([u, v, w]) => V3(u * k, v * k, w * k)), rs = br.r.map(r => r * k * 1.55);
+    if (style === 'smooth') {
+      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), m = (pts.length - 1) * 10, rr = rs; pts = cur.getSpacedPoints(m);
+      rs = pts.map((_, i) => { const f = i / m * (rr.length - 1), j = Math.min(Math.floor(f), rr.length - 2); return rr[j] + (rr[j + 1] - rr[j]) * (f - j); });
+      const g = sweep3(pts, rs, 16, .78, rs[rs.length - 1] * .9); g.computeVertexNormals(); out.push(g);
+      for (const [p, r] of [[pts[0], rs[0]], [pts[pts.length - 1], rs[rs.length - 1]]]) { const sp = new THREE.SphereGeometry(r, 16, 12); sp.translate(p.x, p.y, p.z); out.push(sp); }
+    } else {
+      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), m = (pts.length - 1) * 2, rr = rs; pts = cur.getSpacedPoints(m);
+      rs = pts.map((_, i) => { const f = i / m * (rr.length - 1), j = Math.min(Math.floor(f), rr.length - 2); return rr[j] + (rr[j + 1] - rr[j]) * (f - j); });
+      const g = sweep3(pts, rs.map(r => r * 1.15), 4, .62, rs[rs.length - 1] * 2.6).toNonIndexed(); g.computeVertexNormals(); out.push(g);
+    }
+  }
+  if (side < 0) for (const g of out) { g.scale(1, 1, -1); g.computeVertexNormals(); }
+  return out;
+}
 const amat = (c, style) => new THREE.MeshPhysicalMaterial({ color: { white: 0xf3f1ec, gray: 0x8a8f96, clear: 0xdcefff }[c], roughness: c === 'clear' ? .1 : .45,
   clearcoat: .35, transparent: c === 'clear', opacity: c === 'clear' ? .55 : 1, flatShading: style === 'cyber', side: THREE.DoubleSide });
 
@@ -162,7 +194,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
       const stop = new THREE.Mesh(new THREE.BoxGeometry(.04, .012, .006), m); stop.position.copy(best.point).add(V3(0, wh - .002 + .006, .0375)); scene.add(stop);
     }
     const a = new THREE.Group(), am = amat(color, style);
-    for (const g of antlerGeoms(style, size)) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
+    for (const g of (P.get('ant') === '3d' ? antlerGeoms3(style, size, s) : antlerGeoms(style, size))) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
     a.position.copy(best.point).add(V3(0, sock ? .042 : .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * (P.get('tilt') ? +P.get('tilt') * Math.PI / 180 : .12));   // наклон наружу вокруг оси потока
     scene.add(a); anchor[s] = best.point.clone();
   }
@@ -290,7 +322,8 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     back34: [V3(-2.6, 1.5, 5.4), V3(0, .92, 2.2)],
     backc: [V3(0, 1.1, 4.3), V3(0, .97, 2.4)],
     mirror: [V3(A.x - .85, A.y + .22, A.z - .7), V3(A.x, A.y + .05, A.z + .02)],
-    wsc: [V3(A.x - 1.1, A.y + .35, A.z - 1.1), V3(A.x + .1, A.y + .05, A.z)]
+    wsc: [V3(A.x - 1.1, A.y + .35, A.z - 1.1), V3(A.x + .1, A.y + .05, A.z)],
+    frontc: [V3(-2.2, 2.2, -4.2), V3(0, 1.58, -.45)]
   }[v];
   cam.position.copy(views[0]); cam.lookAt(views[1]); cam.updateProjectionMatrix();
   R.render(scene, cam); document.title = 'done';
