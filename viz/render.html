@@ -235,7 +235,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
         const geo = new THREE.ExtrudeGeometry(sp.toShapes(P.get('ccw') === '1'), { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: .012, bevelSegments: 2, curveSegments: 4 });
         geo.translate(-(F.xmin + F.xmax) / 2, -(F.ymin + F.ymax) / 2, 0); geo.scale(cap, cap, 1);
         const ww = cap * (F.xmax - F.xmin), hh = cap * (F.ymax - F.ymin);
-        const bw = ww * Math.cos(ang) + hh * Math.sin(ang), bh = hh * Math.cos(ang) + ww * Math.sin(ang);
+        const sa = Math.abs(Math.sin(ang)), ca = Math.cos(ang), bw = ww * ca + hh * sa, bh = hh * ca + ww * sa;
         const cx = -(tW + .02) - bw / 2 + (+P.get('fx') || 0), cy = base + H + .004 + bh / 2 + (+P.get('fy') || 0);
         const h = hitList(bodyMeshes, V3(cx, cy, 5), V3(0, 0, -1))[0], n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
         const m = new THREE.Mesh(geo, letterMat); m.position.copy(h.point).addScaledVector(n, .003);
