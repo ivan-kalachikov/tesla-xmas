@@ -104,7 +104,7 @@ const paint = new THREE.MeshPhysicalMaterial({ color: 0x1a2d66, metalness: .62, 
 const ray = new THREE.Raycaster();
 const hitList = (objs, from, dir) => { ray.set(from, dir.clone().normalize()); return ray.intersectObjects(objs, true); };
 
-new THREE.GLTFLoader().load('model.glb', gl => {
+new THREE.GLTFLoader().load('model.glb', async gl => {
   const car = gl.scene; car.scale.setScalar(.01); car.position.y = .745;
   const glassFL = [], glassFR = [], bodyMeshes = [], wheels = [];
   car.traverse(o => {
@@ -226,7 +226,21 @@ new THREE.GLTFLoader().load('model.glb', gl => {
       const H = +P.get('nh') || .078, w = H * .82, st = H * .165, tr = H * .22, base = .966, yc = base + H / 2;
       placeLine('NA', H, w, st, tr, -(tW + .014), yc, 'right'); placeLine('AL', H, w, st, tr, tW + .014, yc, 'left');
       const nW = 2 * w + tr, fh = +P.get('fh') || .034;
-      placeLine('FELIZ', fh, fh * .82, fh * .17, fh * .24, -(tW + .014) - nW, base + H + .008 + fh / 2, 'left');
+      if (!P.get('font')) placeLine('FELIZ', fh, fh * .82, fh * .17, fh * .24, -(tW + .014) - nW, base + H + .008 + fh / 2, 'left');
+      else {   // «Feliz» рукописным шрифтом, по диагонали
+        const F = (await (await fetch('feliz.json')).json())[P.get('font')];
+        const cap = +P.get('fc') || .034, ang = (P.get('fa') ? +P.get('fa') : 9) * Math.PI / 180;
+        const sp = new THREE.ShapePath();
+        for (const c of F.contours) { sp.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) sp.lineTo(q[0], q[1]); }
+        const geo = new THREE.ExtrudeGeometry(sp.toShapes(P.get('ccw') === '1'), { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: .012, bevelSegments: 2, curveSegments: 4 });
+        geo.translate(-(F.xmin + F.xmax) / 2, -(F.ymin + F.ymax) / 2, 0); geo.scale(cap, cap, 1);
+        const ww = cap * (F.xmax - F.xmin), hh = cap * (F.ymax - F.ymin);
+        const bw = ww * Math.cos(ang) + hh * Math.sin(ang), bh = hh * Math.cos(ang) + ww * Math.sin(ang);
+        const cx = -(tW + .02) - bw / 2 + (+P.get('fx') || 0), cy = base + H + .004 + bh / 2 + (+P.get('fy') || 0);
+        const h = hitList(bodyMeshes, V3(cx, cy, 5), V3(0, 0, -1))[0], n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+        const m = new THREE.Mesh(geo, letterMat); m.position.copy(h.point).addScaledVector(n, .003);
+        m.lookAt(m.position.clone().add(n)); m.rotateZ(-ang); m.castShadow = true; scene.add(m);
+      }
     } else if (LT === 'big') {      // только NA [T] AL — в рост значка
       const H = .095, w = .078, st = .016, tr = .022;
       placeLine('NA', H, w, st, tr, -(tW + .014), tC, 'right'); placeLine('AL', H, w, st, tr, tW + .014, tC, 'left');
