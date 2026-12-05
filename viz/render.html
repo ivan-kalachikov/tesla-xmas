@@ -163,7 +163,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     }
     const a = new THREE.Group(), am = amat(color, style);
     for (const g of antlerGeoms(style, size)) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
-    a.position.copy(best.point).add(V3(0, sock ? .042 : .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * .12);
+    a.position.copy(best.point).add(V3(0, sock ? .042 : .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * (P.get('tilt') ? +P.get('tilt') * Math.PI / 180 : .12));   // наклон наружу вокруг оси потока
     scene.add(a); anchor[s] = best.point.clone();
   }
   else if (P.get('mount') === 'mirror') for (const s of [-1, 1]) {

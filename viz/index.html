@@ -43,6 +43,7 @@ img{display:block;width:100%;height:auto;border-radius:12px;background:#2c3039}
 .grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
 .alt{background:var(--card)}
 .big{font:700 26px Unbounded,sans-serif}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.g3{grid-template-columns:1fr}}
 .diag{background:var(--bg);border-radius:14px;padding:10px;border:1px solid var(--line)}.diag svg{display:block;width:100%;height:auto}
 ol.leg{padding-left:0;list-style:none;margin:0}ol.leg li{display:grid;grid-template-columns:30px 1fr;gap:8px;margin-bottom:9px}
 .n{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px/24px Onest;text-align:center}
@@ -128,6 +129,16 @@ footer{font-size:14px;color:var(--mut)}
     <figure><img src="shots/wsb_front_26.jpg" alt="Спереди, 26 см" loading="lazy" width="1600" height="1000"><figcaption>Спереди: рога по углам лобового, нос в центре</figcaption></figure>
     <figure><img src="shots/wsb_wsc_26.jpg" alt="Прозрачная база и паз крупно" loading="lazy" width="1600" height="1000"><figcaption>База крупно: прозрачная площадка, на ней колодка с пазом</figcaption></figure>
     <figure><img src="shots/wsb_hero2_22.jpg" alt="Рога 22 см" loading="lazy" width="1600" height="1000"><figcaption><b>22 см</b> на площадке 120×80 — тоже трасса, база меньше</figcaption></figure>
+  </div>
+  <p style="margin-top:18px"><b>Наклон наружу.</b> Рог можно развалить в стороны, как у оленя: наклон зашивается в ножку над шипом, паз остаётся горизонтальным. Плоскость рога всё равно идёт вдоль потока, поэтому встречный ветер давит так же. Боковой порыв бьёт по наклонённому рогу чуть слабее, так что запас не хуже, чем у прямого.</p>
+  <div class="g3">
+    <figure><img src="shots/wsb_front_26.jpg" alt="Почти прямо" loading="lazy" width="1600" height="1000"><figcaption>7° — почти прямо</figcaption></figure>
+    <figure><img src="shots/wsb_front_26_t18.jpg" alt="Наклон 18°" loading="lazy" width="1600" height="1000"><figcaption>18°</figcaption></figure>
+    <figure><img src="shots/wsb_front_26_t30.jpg" alt="Наклон 30°" loading="lazy" width="1600" height="1000"><figcaption>30° — V, как у оленя</figcaption></figure>
+  </div>
+  <div class="g2" style="margin-top:12px">
+    <figure><img src="shots/wsb_hero2_26_t18.jpg" alt="18° спереди-сбоку" loading="lazy" width="1600" height="1000"><figcaption>18° спереди-сбоку</figcaption></figure>
+    <figure><img src="shots/wsb_hero2_26_t30.jpg" alt="30° спереди-сбоку" loading="lazy" width="1600" height="1000"><figcaption>30° спереди-сбоку</figcaption></figure>
   </div>
   <div class="diag" style="margin-top:18px"><svg viewBox="0 0 640 260" role="img" aria-label="Вид сбоку: рог вдвигается в паз по потоку до упора">
     <path d="M20 232 L620 196" stroke="#9bb4d6" stroke-width="6" opacity=".7"/>
