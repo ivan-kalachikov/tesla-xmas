@@ -6,90 +6,104 @@
 <title>Рога Рудольфа на Model 3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: весёлое, но инженерное — как карточка из гаража перед праздником.
-   IDEA: автосалонный подиум зимой: твоя машина крутится, рога и нос примеряются вживую.
-   PICTURE: 3D-модель Model 3 (Deep Blue, 18" Aero) с рогами на стёклах; ниже — то же на твоём фото.
-   COLOUR and TYPE: Deep Blue машины — главный, снежно-белый — фон, красный нос Рудольфа — акцент; Unbounded + Onest.
-   LAYOUT: синяя шапка во всю ширину, сцена 3D на первом экране, под ней пульт; дальше фото, крепление, таблицы. */
+   IDEA: фотосессия машины в студии: твоя Model 3 с рогами с разных сторон, потом — как это крепится.
+   PICTURE: рендеры готовой модели Model 3 в цвете Deep Blue, колпаки Aero, рога на стёклах, красный нос.
+   COLOUR and TYPE: Deep Blue машины — главный, светло-студийный фон, красный нос — акцент; Unbounded + Onest.
+   LAYOUT: синяя шапка, большой кадр, лента ракурсов, сравнения стилей и размера, крепление, таблицы. */
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0c1022);--ink:light-dark(#0f1630,#e9edf7);--mut:light-dark(#4f5a75,#a5afc8);
-  --blue:#1d3577;--blue2:light-dark(#1d3577,#3a5cb8);--band:light-dark(#1b2f66,#10193a);
-  --stage:light-dark(#eef2f8,#141c38);--line:light-dark(#d9dfeb,#26304f);--card:light-dark(#f5f7fb,#131a33);
+  --blue:#1d3577;--blue2:light-dark(#1d3577,#7f9cf0);--band:light-dark(#1b2f66,#10193a);
+  --line:light-dark(#d9dfeb,#26304f);--card:light-dark(#f3f5fa,#141b35);
   --red:#d3202e;--ok:light-dark(#18794e,#4cc38a);--warn:light-dark(#b4231f,#ff7a70)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Unbounded,Onest,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 h1{font-size:clamp(28px,4.4vw,48px)}h2{font-size:clamp(22px,2.6vw,32px);margin-bottom:14px;color:var(--blue2)}
-h3{font-size:17px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}a{color:var(--blue2)}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-header.band{background:var(--band);color:#fff;padding-bottom:22px}
+header.band{background:var(--band);color:#fff;padding-bottom:26px}
 header p{color:#c9d4f2;margin:10px 0 0;font-size:17px}
-.red{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px #ffffff22;vertical-align:.05em}
-#stage{position:relative;height:clamp(340px,56vh,620px);background:radial-gradient(120% 90% at 50% 20%,light-dark(#ffffff,#1c2750),var(--stage));touch-action:pan-y}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
-#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--mut);font-size:15px}
-.hint{position:absolute;right:14px;bottom:10px;font-size:13px;color:var(--mut);pointer-events:none}
-.panel{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
-.grp{display:flex;flex-direction:column;gap:6px}.grp>span{font-size:13px;color:var(--mut)}
-.seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button,.btn{font:500 15px Onest,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.sw{width:14px;height:14px;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:6px;border:1px solid #0003}
-input[type=range]{width:200px;height:44px;accent-color:var(--blue2)}
-.read{font-size:15px}.read b{font-size:20px;font-family:Unbounded,sans-serif}
-.ok{color:var(--ok)}.warn{color:var(--warn)}
-.grid2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
-.ph{position:relative;border-radius:14px;overflow:hidden;background:#000}
-.ph img{display:block;width:100%;height:auto}.ph canvas{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(2px 4px 3px #0007)}
-.cap{font-size:13px;color:var(--mut);margin-top:8px}
-.diag{background:var(--card);border-radius:14px;padding:10px}.diag svg{display:block;width:100%;height:auto}
+.dot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--red);vertical-align:.05em}
+.hero{background:#dfe4ec}.hero img{display:block;width:100%;max-width:1600px;margin:0 auto;height:auto}
+figure{margin:0}figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+img{display:block;width:100%;height:auto;border-radius:12px;background:#dfe4ec}
+.hero img{border-radius:0}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.strip figure{flex:0 0 min(78%,560px);scroll-snap-align:start}
+.nav{display:flex;gap:8px;margin:0 0 14px}
+.btn{font:500 15px Onest,sans-serif;min-height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.alt{background:var(--card)}
+.big{font:700 26px Unbounded,sans-serif}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.diag{background:var(--bg);border-radius:14px;padding:10px;border:1px solid var(--line)}.diag svg{display:block;width:100%;height:auto}
 ol.leg{padding-left:0;list-style:none;margin:0}ol.leg li{display:grid;grid-template-columns:30px 1fr;gap:8px;margin-bottom:9px}
 .n{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:700 13px/24px Onest;text-align:center}
 .note{border-left:4px solid var(--red);background:var(--card);padding:14px 18px;border-radius:0 12px 12px 0;margin:16px 0}
 .note p:last-child{margin:0}
 table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:13px;color:var(--mut);font-weight:500}td.num{text-align:right;white-space:nowrap}
-.alt{background:var(--card)}
 ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}
 footer{font-size:14px;color:var(--mut)}
-@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.panel{gap:12px 18px}input[type=range]{width:160px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.g2{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <h1>Рога Рудольфа и <span class="red"></span> нос на твоей Model 3</h1>
-  <p>Deep Blue Metallic, 18" Aero, pre-Highland. Рога сидят на верхней кромке передних стёкол, нос — на VHB по центру бампера. Модель крутится мышкой или пальцем.</p>
+  <h1>Рога Рудольфа и <span class="dot"></span> нос на твоей Model 3</h1>
+  <p>Deep Blue Metallic, колпаки 18" Aero, pre-Highland. Рога на клипсах по верхней кромке передних стёкол, как в треде про Cybertruck; нос — на VHB по центру бампера.</p>
 </div></header>
 
-<div id="stage"><div id="load">Загружаю машину…</div><div class="hint">тяни — вращать, колесо/щипок — приблизить</div></div>
-<div class="panel">
-  <div class="grp"><span>Стиль рогов</span><div class="seg" id="style">
-    <button data-v="cyber" aria-pressed="true">Кибер-грани</button><button data-v="smooth" aria-pressed="false">Плавные</button></div></div>
-  <div class="grp"><span>Филамент</span><div class="seg" id="color">
-    <button data-v="white" aria-pressed="true"><i class="sw" style="background:#f3f1ec"></i>Белый</button>
-    <button data-v="gray" aria-pressed="false"><i class="sw" style="background:#8a8f96"></i>Серый</button>
-    <button data-v="clear" aria-pressed="false"><i class="sw" style="background:#d8ecff80"></i>Прозрачный</button></div></div>
-  <div class="grp"><span>Высота рога: <b id="szv">22</b> см</span><input type="range" id="size" min="14" max="40" value="22" step="1" aria-label="Высота рога, см"></div>
-  <div class="grp"><span>Вид</span><div class="seg" id="view">
-    <button data-v="front" aria-pressed="true">3/4</button><button data-v="side" aria-pressed="false">Сбоку</button>
-    <button data-v="clip" aria-pressed="false">Клипса</button><button data-v="nose" aria-pressed="false">Нос</button></div></div>
-  <div class="grp read"><span>Ветер на 120 км/ч, нагрузка на клипсу</span><div id="wind" aria-live="polite"></div></div>
-</div>
+<div class="hero"><img src="shots/hero_cyber_white.jpg" alt="Синяя Model 3 с белыми угловатыми рогами на передних стёклах и красным носом" width="1600" height="1000"></div>
 
-<section class="band"><div class="wrap grid2">
-  <div><div class="ph" id="ph1"><img src="photo.jpg" alt="Твоя Model 3 в горах, с дорисованными рогами и носом" width="1600" height="1009"><canvas></canvas></div>
-  <div class="cap">Твоё фото: рога и нос дорисованы поверх, перспектива подогнана на глаз. Номер размыт.</div></div>
-  <div><h2>Так это будет на твоей машине</h2>
-    <p>Ближний рог — у заднего верхнего угла переднего стекла, дальний выглядывает из-за крыши. Стиль, цвет и высота с пульта выше меняются и на фото.</p>
-    <div class="ph" id="ph2"><img src="zoom.jpg" alt="Крупно: клипса на кромке стекла" width="1360" height="960"><canvas></canvas></div>
-    <div class="cap">Крупно: клипса на кромке стекла, под уплотнителем крыши.</div></div>
+<section class="band"><div class="wrap">
+  <div class="head"><h2>Со всех сторон</h2>
+    <div class="nav"><button class="btn" id="prev" aria-label="Предыдущий ракурс">←</button><button class="btn" id="next" aria-label="Следующий ракурс">→</button></div></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Ракурсы">
+    <figure><img src="shots/hero2_cyber_white.jpg" alt="Рога на кромке переднего стекла, вид спереди-сбоку" loading="lazy" width="1600" height="1000"><figcaption>Спереди-сбоку: рог стоит в середине верхней кромки передней двери</figcaption></figure>
+    <figure><img src="shots/side_cyber_white.jpg" alt="Вид сбоку" loading="lazy" width="1600" height="1000"><figcaption>Сбоку: отсюда рог виден целиком</figcaption></figure>
+    <figure><img src="shots/front_cyber_white.jpg" alt="Вид спереди" loading="lazy" width="1600" height="1000"><figcaption>Спереди: нос по центру, рога — в торец (так и надо, см. ниже про ветер)</figcaption></figure>
+    <figure><img src="shots/nose_cyber_white.jpg" alt="Красный нос на бампере" loading="lazy" width="1600" height="1000"><figcaption>Нос Ø70 мм между значком и номером</figcaption></figure>
+    <figure><img src="shots/rear_cyber_white.jpg" alt="Вид сзади" loading="lazy" width="1600" height="1000"><figcaption>Сзади: рога над крышей, на стоянке их видно издалека</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>Кибер-грани или плавные, какой филамент</h2>
+  <p>Угловатые — как оригинал для Cybertruck: печатаются плашмя и выглядят «полигонами». Плавные лучше ложатся на округлую Model 3. Оба варианта — 26 см над стеклом.</p>
+  <div class="g4">
+    <figure><img src="shots/clip_cyber_white.jpg" alt="Угловатый белый рог на клипсе" loading="lazy" width="1600" height="1000"><figcaption>Кибер, белый</figcaption></figure>
+    <figure><img src="shots/clip_smooth_white.jpg" alt="Плавный белый рог на клипсе" loading="lazy" width="1600" height="1000"><figcaption>Плавный, белый</figcaption></figure>
+    <figure><img src="shots/clip_cyber_gray.jpg" alt="Угловатый серый рог" loading="lazy" width="1600" height="1000"><figcaption>Кибер, серый</figcaption></figure>
+    <figure><img src="shots/clip_smooth_clear.jpg" alt="Плавный прозрачный рог" loading="lazy" width="1600" height="1000"><figcaption>Плавный, прозрачный — «ледяной»</figcaption></figure>
+  </div>
+  <div class="g2" style="margin-top:18px">
+    <figure><img src="shots/hero_smooth_white.jpg" alt="Машина с плавными рогами" loading="lazy" width="1600" height="1000"><figcaption>Плавные рога на всей машине</figcaption></figure>
+    <figure><img src="shots/hero2_smooth_white.jpg" alt="Плавные рога крупнее" loading="lazy" width="1600" height="1000"><figcaption>Плавные, ближе</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Какого размера</h2>
+  <div class="g2">
+    <figure><img src="shots/hero2_cyber_white.jpg" alt="Рог 26 см" loading="lazy" width="1600" height="1000"><figcaption><b>26 см</b> — запас клипсы ×2.2 при боковом порыве на 120 км/ч, <span class="ok">можно на трассу</span></figcaption></figure>
+    <figure><img src="shots/hero2_cyber_white_36.jpg" alt="Рог 36 см" loading="lazy" width="1600" height="1000"><figcaption><b>36 см</b> — заметнее, но запас ×0.8: <span class="warn">только город, до 80 км/ч</span></figcaption></figure>
+  </div>
+  <table class="stack" style="margin-top:18px"><thead><tr><th>Высота рога</th><th>Обычная езда 120 км/ч</th><th>Боковой порыв 120 км/ч</th><th>Итог</th></tr></thead><tbody>
+    <tr><td>22 см</td><td class="num">11 Н · ×10</td><td class="num">32 Н · ×3.7</td><td class="ok">трасса</td></tr>
+    <tr><td>26 см</td><td class="num">16 Н · ×6</td><td class="num">45 Н · ×2.2</td><td class="ok">трасса</td></tr>
+    <tr><td>30 см</td><td class="num">21 Н · ×4</td><td class="num">60 Н · ×1.4</td><td class="warn">город, на трассу снимать</td></tr>
+    <tr><td>36 см</td><td class="num">30 Н · ×2.4</td><td class="num">87 Н · ×0.8</td><td class="warn">только город</td></tr>
+  </tbody></table>
+  <p style="margin-top:12px">Рог стоит плоскостью вдоль машины: поток бьёт в торец, а не в «лицо». Развернуть рога анфас, как у оленя спереди, красиво, но на 120 км/ч это сразу худший случай из таблицы.</p>
 </div></section>
 
 <section class="band alt"><div class="wrap grid2">
@@ -101,400 +115,74 @@ footer{font-size:14px;color:var(--mut)}
     <path d="M246 104 L300 104 L298 126 L291 126 L292 110 L262 110 L258 150 L240 150 Z" fill="var(--ink)" opacity=".9"/>
     <path d="M292 110 L262 110 L258 150 L262 150 Z M289 116 L291 116 L290 140 L287 140 Z" fill="#e2a23b"/>
     <path d="M248 128 L180 40 L150 20 M205 74 L238 22 M188 52 L160 64" stroke="var(--ink)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/>
-    <path d="M226 410 L130 410 L142 290 L232 290" fill="none" stroke="var(--mut)" stroke-dasharray="5 6"/>
     <text x="60" y="350" fill="var(--mut)" font-size="17" font-family="Onest">снаружи</text>
     <text x="350" y="350" fill="var(--mut)" font-size="17" font-family="Onest">салон</text>
     <g font-family="Onest" font-weight="700" font-size="15" text-anchor="middle" fill="#fff">
-      <circle cx="215" cy="230" r="14" fill="var(--blue2)"/><text x="215" y="235">1</text>
-      <circle cx="330" cy="140" r="14" fill="var(--blue2)"/><text x="330" y="145">2</text>
-      <circle cx="372" cy="54" r="14" fill="var(--blue2)"/><text x="372" y="59">3</text>
-      <circle cx="225" cy="150" r="14" fill="var(--blue2)"/><text x="225" y="155">4</text>
-      <circle cx="276" cy="80" r="14" fill="var(--red)"/><text x="276" y="85">5</text>
-      <circle cx="120" cy="40" r="14" fill="var(--blue2)"/><text x="120" y="45">6</text>
+      <circle cx="215" cy="230" r="14" fill="#1d3577"/><text x="215" y="235">1</text>
+      <circle cx="330" cy="140" r="14" fill="#1d3577"/><text x="330" y="145">2</text>
+      <circle cx="372" cy="54" r="14" fill="#1d3577"/><text x="372" y="59">3</text>
+      <circle cx="225" cy="150" r="14" fill="#1d3577"/><text x="225" y="155">4</text>
+      <circle cx="276" cy="80" r="14" fill="#d3202e"/><text x="276" y="85">5</text>
+      <circle cx="120" cy="40" r="14" fill="#1d3577"/><text x="120" y="45">6</text>
     </g></svg></div>
   <div><h2>Как держится: клипса на стекле</h2>
-    <p>Ты угадал: в треде рога не на скотче, а на кромке стекла — как автомобильный флажок. Стекло поднимается и зажимает клипсу уплотнителем.</p>
+    <p>Ты угадал: в треде рога не на скотче, а на кромке стекла, как автомобильный флажок. Стекло поднимается и прижимает клипсу уплотнителем крыши.</p>
     <ol class="leg">
       <li><span class="n">1</span><span>Стекло двери, ~4–5 мм. Измерь штангенциркулем у верхней кромки.</span></li>
-      <li><span class="n">2</span><span>Внутренняя щёчка клипсы, 15–20 мм вниз, со стороны салона.</span></li>
-      <li><span class="n">3</span><span>Уплотнитель крыши. Стекло входит в него при закрытой двери.</span></li>
-      <li><span class="n">4</span><span>Паз = толщина стекла + 0.3 мм; внутри полоска EPDM-резины или войлока 0.5 мм (жёлтая) — не царапает и не болтается. VHB тут не нужен: на стекло клеить нечего снимать.</span></li>
-      <li><span class="n">5</span><span>Перемычка над кромкой, 1–1.2 мм. Именно её прижимает уплотнитель — тонко, но печатать вдоль, не поперёк слоёв.</span></li>
-      <li><span class="n">6</span><span>Рог в гнезде наружной щёчки (35–40 мм вниз), на шип + суперклей. Чуть наклонён наружу, чтобы не тёрся о стекло.</span></li>
+      <li><span class="n">2</span><span>Внутренняя щёчка, 60×25 мм, 3.5 мм толщиной, со стороны салона — она и держит рог от раскачки.</span></li>
+      <li><span class="n">3</span><span>Уплотнитель крыши: стекло входит в него при закрытой двери.</span></li>
+      <li><span class="n">4</span><span>Паз = толщина стекла + 0.3 мм, внутри полоска EPDM-резины или войлока 0.5 мм — не царапает и не болтается. Скотч здесь не нужен.</span></li>
+      <li><span class="n">5</span><span>Перемычка над кромкой 1–1.2 мм — её прижимает уплотнитель. Тонко, поэтому печатать клипсу на боку, чтобы слои шли вдоль перемычки.</span></li>
+      <li><span class="n">6</span><span>Рог в гнезде наружной щёчки на шип + суперклей, верх чуть наклонён наружу, чтобы не тёрся о крышу.</span></li>
     </ol></div>
 </div></section>
 
 <section class="band"><div class="wrap">
   <h2>Осторожно: у Model 3 стёкла без рамки</h2>
-  <div class="note"><p>При открытии двери стекло само опускается на ~1 см, при закрытии — поднимается в уплотнитель крыши. Клипса оказывается между стеклом и резинкой. На Cybertruck так же, и там это работает, но на Model 3 проверь до первой поездки:</p></div>
+  <div class="note"><p>При открытии двери стекло само опускается на ~1 см, при закрытии — поднимается в уплотнитель. Клипса оказывается между стеклом и резинкой. На Cybertruck так же, и там это работает, но на своей машине проверь до первой поездки.</p></div>
   <ul>
-    <li>закрой дверь: стекло должно подняться до конца, без «отскока» вниз (это сработала защита от защемления — перемычка толстая);</li>
-    <li>из салона посмотри на уплотнитель: он не должен быть вывернут, на 60–80 км/ч не должно свистеть;</li>
-    <li>опусти стекло на пару сантиметров — клипса должна сидеть плотно, а не болтаться на рывках;</li>
-    <li>не оставляй на ночь в мороз и дождь: мокрая резинка может прихватить, а клипса — продавить уплотнитель за пару недель;</li>
-    <li>перед мойкой снимай; машина с рогами 22 см — около 1.66 м высотой, в обычный гараж проходит.</li>
+    <li>Закрой дверь: стекло должно подняться до конца, без отскока вниз. Отскок — это сработала защита от защемления, перемычка толстая.</li>
+    <li>Из салона посмотри на уплотнитель: не вывернут ли; на 60–80 км/ч не должно свистеть.</li>
+    <li>Опусти стекло на пару сантиметров: клипса должна сидеть плотно, а не болтаться.</li>
+    <li>Не оставляй на ночь в мороз и дождь: мокрая резинка может прихватить, а клипса — продавить уплотнитель за пару недель.</li>
+    <li>Перед мойкой снимай. С рогами 26 см машина около 1.7 м высотой — в обычный гараж проходит.</li>
   </ul>
-  <p>Если не нравится, что что-то зажато в двери, есть два варианта без клипсы:</p>
   <table class="stack"><thead><tr><th>Крепление</th><th>Как</th><th>Плюсы</th><th>Минусы</th></tr></thead><tbody>
-    <tr><td><b>Клипса на стекло</b> (как в треде)</td><td>U-паз по кромке, EPDM внутри</td><td>снимается за секунду, без клея и следов, видно сбоку</td><td>зажата уплотнителем, проверить защиту от защемления и свист</td></tr>
-    <tr><td><b>VHB на корпус зеркала</b></td><td>площадка по форме верха зеркала, 3M 5952 + праймер 94 на пластик</td><td>зеркало не трогает стекло, держит ×20+ на 120 км/ч (уже есть mirror_antlers.scad)</td><td>рог меньше (до ~12 см), снимать — леской, клей останется</td></tr>
-    <tr><td><b>Багажник на крыше</b></td><td>кронштейн из треда (CyberAntlers_Bracket)</td><td>большие рога, ничего не зажато</td><td>нужны поперечины, а у тебя их нет</td></tr>
+    <tr><td><b>Клипса на стекло</b> (как в треде)</td><td>U-паз по кромке, EPDM внутри</td><td>снимается за секунду, без клея и следов</td><td>зажата уплотнителем: проверить защиту от защемления и свист</td></tr>
+    <tr><td><b>VHB на корпус зеркала</b></td><td>площадка по форме верха зеркала, 3M 5952 + праймер 94 на пластик</td><td>стекло не трогаем, запас ×20+ на 120 км/ч (уже есть mirror_antlers.scad)</td><td>рог поменьше, до ~12 см; снимать леской</td></tr>
+    <tr><td><b>Багажник на крыше</b></td><td>кронштейн из треда (CyberAntlers_Bracket)</td><td>большие рога, ничего не зажато</td><td>нужны поперечины</td></tr>
   </tbody></table>
 </div></section>
 
 <section class="band alt"><div class="wrap grid2">
   <div><h2>Нос</h2>
-    <p>Полусфера Ø70 мм с плоским низом, по центру бампера под значком T и над номером. Держится на круге VHB 5952 Ø60 мм: ветер на 120 км/ч около 1 Н, скотч держит сотни — запас больше ×100.</p>
+    <p>Полусфера Ø70 мм с плоским низом, по центру бампера под значком и над номером. Круг VHB 5952 Ø60 мм держит сотни ньютонов, а ветер на 120 км/ч — около 1 Н.</p>
     <ul>
-      <li>Красного филамента нет. Варианты: прозрачный нос + витражная краска / красный лак для фар изнутри; или белый + акриловая краска + лак; или катушка красного PETG.</li>
-      <li>Не ставь ниже номера: там на 2023-х бывают датчики парковки (круглые точки).</li>
-      <li>Под VHB — праймер 94 только на напечатанную деталь, краску машины только обезжирить изопропанолом.</li>
+      <li>Красного филамента нет: прозрачный нос + витражная краска или красный лак для фар изнутри; либо белый + акрил + лак; либо катушка красного PETG.</li>
+      <li>Ниже номера не ставь: там бывают датчики парковки.</li>
+      <li>Праймер 94 — только на напечатанную деталь; краску машины только обезжирить изопропанолом.</li>
     </ul></div>
   <div><h2>Что печатать</h2>
   <table class="stack"><thead><tr><th>Деталь</th><th>Шт.</th><th>Филамент</th><th>Время</th></tr></thead><tbody>
-    <tr><td>Рог, плашмя (зеркальные пары)</td><td class="num">2</td><td>PETG/ASA, белый или серый</td><td class="num">≈4–6 ч</td></tr>
-    <tr><td>Клипса с гнездом</td><td class="num">2</td><td>PETG, 100% заполнение</td><td class="num">≈40 мин</td></tr>
-    <tr><td>Нос (полусфера)</td><td class="num">1</td><td>прозрачный + краска</td><td class="num">≈1.5 ч</td></tr>
+    <tr><td>Рог, плашмя</td><td class="num">2</td><td>PETG/ASA, белый или серый</td><td class="num">≈4–6 ч</td></tr>
+    <tr><td>Клипса с гнездом</td><td class="num">2</td><td>PETG, 100%</td><td class="num">≈40 мин</td></tr>
+    <tr><td>Нос</td><td class="num">1</td><td>прозрачный + краска</td><td class="num">≈1.5 ч</td></tr>
   </tbody></table>
-  <p class="cap">PLA на солнце в машине поведёт — только PETG или ASA. Время — ориентир для 0.2 мм слоя.</p>
-  <p>Скажи толщину своего стекла — сделаю STL рогов под Model 3 с клипсой и параметрами (стиль, высота, паз).</p></div>
+  <p style="margin-top:12px">PLA на солнце поведёт — только PETG или ASA. Скажи толщину своего стекла — сделаю STL рогов с клипсой под Model 3.</p></div>
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <p>Модель машины упрощённая, собрана из профилей, не по CAD Tesla; цвет Deep Blue Metallic (PPSB) подобран по твоим фото, на экране примерный. Ветер: q = ½ρv², порыв ×2.25, Cd 1.2, стебель рога 12×8 мм, PETG ~45 МПа.</p>
-  <p>Источники: <a href="https://www.cybertruckownersclub.com/forum/threads/3d-print-christmas-rudolph-red-nose-and-reindeer-antlers.51617/">тред на Cybertruck Owners Club</a> (сама страница отсюда не открылась — факты по выдержкам поиска) ·
-  <a href="https://makerworld.com/en/models/2077036">MakerWorld 2077036</a> · <a href="https://makerworld.com/en/models/899139">MakerWorld 899139</a> ·
-  <a href="https://service.tesla.com/docs/Model3/ServiceManual/en-us/GUID-769C9625-76EE-467B-B756-C9032AC2B99A.html">коды цветов Tesla</a>.</p>
+  <p>Машина: «<a href="https://sketchfab.com/3d-models/tesla-2018-model-3-5ef9b845aaf44203b6d04e2c677e444f">Tesla 2018 Model 3</a>» от Ameer Studio, лицензия <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; перекрашена, колпаки Aero, номер, рога и нос добавлены. Цвет Deep Blue Metallic подобран по твоим фото, на экране примерный.</p>
+  <p>Ветер: q = ½ρv², порыв ×2.25, Cd 1.2; предел — изгиб внутренней щёчки клипсы 60×25×3.5 мм из PETG (~45 МПа). Оценка, не расчёт на прочность.</p>
+  <p>Источники: <a href="https://www.cybertruckownersclub.com/forum/threads/3d-print-christmas-rudolph-red-nose-and-reindeer-antlers.51617/">тред на Cybertruck Owners Club</a> (страница отсюда не открылась — по выдержкам поиска) · <a href="https://service.tesla.com/docs/Model3/ServiceManual/en-us/GUID-769C9625-76EE-467B-B756-C9032AC2B99A.html">коды цветов Tesla</a>.</p>
 </div></footer>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-THREE.ColorManagement.legacyMode = false;
-const $ = s => document.querySelector(s);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const S = { style: 'cyber', color: 'white', size: 22, view: 'front' };
-const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
-
-// ---------- рог: скелет в см (u — вперёд, v — вверх) ----------
-const SK = [
-  { p: [[0, -4], [0, 0], [-2.5, 5], [-5, 10], [-6, 15], [-5, 19.5], [-2.5, 23], [0.8, 24.5]], r: [1.45, 1.45, 1.3, 1.15, 1.0, .85, .7, .5] },
-  { p: [[-1, 2.5], [2.5, 4.5], [5.8, 4]], r: [.95, .8, .5] },
-  { p: [[2.5, 4.5], [4.6, 7.2]], r: [.7, .45] },
-  { p: [[-4.2, 8.5], [-1.5, 11], [0.6, 14.2]], r: [.85, .7, .48] },
-  { p: [[-5.9, 13.5], [-3, 16], [-1.4, 19.2]], r: [.8, .65, .45] },
-  { p: [[-5.5, 17.5], [-8.5, 20], [-9.2, 23.2]], r: [.7, .55, .4] }];
-
-function sweep(pts, rs, sides, aspect, tipLen) {
-  const pos = [], idx = [], Z = V3(0, 0, 1), n = pts.length;
-  for (let i = 0; i < n; i++) {
-    const t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize();
-    const b = t.clone().cross(Z).normalize();
-    for (let k = 0; k < sides; k++) {
-      const a = k / sides * Math.PI * 2, c = Math.cos(a) * rs[i], s = Math.sin(a) * rs[i] * aspect;
-      pos.push(pts[i].x + b.x * c, pts[i].y + b.y * c, s);
-    }
-  }
-  for (let i = 0; i < n - 1; i++) for (let k = 0; k < sides; k++) {
-    const a = i * sides + k, b = i * sides + (k + 1) % sides, c = a + sides, d = b + sides;
-    idx.push(a, b, d, a, d, c);
-  }
-  const end = pts[n - 1].clone().add(pts[n - 1].clone().sub(pts[n - 2]).normalize().multiplyScalar(tipLen));
-  const s0 = pos.length / 3; pos.push(pts[0].x, pts[0].y, 0); const s1 = s0 + 1; pos.push(end.x, end.y, 0);
-  for (let k = 0; k < sides; k++) {
-    idx.push(s0, (k + 1) % sides, k);
-    const o = (n - 1) * sides; idx.push(s1, o + k, o + (k + 1) % sides);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-  return g;
-}
-function antlerGeoms(style, sizeCm) {
-  const k = sizeCm / 28.5 * 0.01, out = [];
-  for (const br of SK) {
-    let pts = br.p.map(([u, v]) => V3(u * k, v * k, 0)), rs = br.r.map(r => r * k * 1.2);
-    if (style === 'smooth') {
-      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), m = (pts.length - 1) * 8;
-      const rr = rs; pts = cur.getSpacedPoints(m);
-      rs = pts.map((_, i) => { const f = i / m * (rr.length - 1), j = Math.min(Math.floor(f), rr.length - 2); return rr[j] + (rr[j + 1] - rr[j]) * (f - j); });
-      const g = sweep(pts, rs, 14, .78, rs[rs.length - 1] * .9); g.computeVertexNormals(); out.push(g);
-      for (const p of [pts[0], pts[pts.length - 1]]) { const sp = new THREE.SphereGeometry(rs[0] * (p === pts[0] ? 1 : .5), 14, 10); sp.scale(1, 1, .78); sp.translate(p.x, p.y, 0); out.push(sp); }
-    } else {
-      const g = sweep(pts, rs.map(r => r * 1.15), 4, .62, rs[rs.length - 1] * 2.6); out.push(g.toNonIndexed());
-      out[out.length - 1].computeVertexNormals();
-    }
-  }
-  return out;
-}
-const MATS = {};
-function antlerMat(key, style) {
-  const id = key + style; if (MATS[id]) return MATS[id];
-  const c = { white: 0xf3f1ec, gray: 0x8a8f96, clear: 0xdcefff }[key];
-  return MATS[id] = new THREE.MeshPhysicalMaterial({ color: c, roughness: key === 'clear' ? .12 : .42, metalness: 0, clearcoat: .4,
-    transparent: key === 'clear', opacity: key === 'clear' ? .58 : 1, flatShading: style === 'cyber', side: THREE.DoubleSide });
-}
-// рог + клипса в локальных осях: начало = верхняя кромка стекла
-function makeAntler(style, color, sizeCm) {
-  const grp = new THREE.Group(), m = antlerMat(color, style);
-  for (const g of antlerGeoms(style, sizeCm)) grp.add(new THREE.Mesh(g, m));
-  return grp;
-}
-// клипса: наружная щёчка + перемычка над кромкой стекла (в осях: z — наружу от стекла, y — вверх по стеклу)
-function makeClip(color) {
-  const g = new THREE.Group(), m = antlerMat(color, 'smooth');
-  const outer = new THREE.Mesh(new THREE.BoxGeometry(.05, .045, .006), m); outer.position.set(0, -.0175, .003); g.add(outer);
-  const bridge = new THREE.Mesh(new THREE.BoxGeometry(.05, .0025, .016), m); bridge.position.set(0, .0063, -.003); g.add(bridge);
-  return g;
-}
-const nose = (r) => { const g = new THREE.SphereGeometry(r, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateZ(-Math.PI / 2); return g; };
-const noseMat = new THREE.MeshPhysicalMaterial({ color: 0xd3202e, roughness: .25, clearcoat: 1, clearcoatRoughness: .05, emissive: 0x3a0005 });
-
-// ---------- окружение для отражений («отлив» металлика) ----------
-function envFor(renderer) {
-  const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
-  sc.add(new THREE.Mesh(new THREE.BoxGeometry(30, 14, 30), new THREE.MeshBasicMaterial({ color: 0x2c3038, side: THREE.BackSide })));
-  const box = (w, h, d, x, y, z, c) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c })); b.position.set(x, y, z); sc.add(b); };
-  box(16, .2, 5, 0, 6.8, 0, 0xffffff); box(.2, 3, 16, -14.8, 3, 0, 0xe8eefc); box(.2, 2, 12, 14.8, 2.5, 0, 0xfff1dc);
-  box(30, .3, 30, 0, -6.9, 0, 0x2e3038); box(10, 4, .2, 0, 2, 14.8, 0xdfe6f5);
-  const t = pm.fromScene(sc, .03).texture; pm.dispose(); return t;
-}
-
-// ---------- 3D-сцена ----------
-const stage = $('#stage');
-const R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = THREE.sRGBEncoding;
-R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
-stage.prepend(R.domElement);
-const scene = new THREE.Scene(); scene.environment = envFor(R);
-const cam = new THREE.PerspectiveCamera(30, 1, .05, 80);
-const ctl = new THREE.OrbitControls(cam, R.domElement);
-ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * .49; ctl.minDistance = .5; ctl.maxDistance = 14; ctl.enablePan = false;
-const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(4, 7, 5); scene.add(sun, new THREE.HemisphereLight(0xdfe8ff, 0x2a2a30, .5));
-
-{ // мягкая тень под машиной
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  const gr = x.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,10,.55)'); gr.addColorStop(.6, 'rgba(0,0,10,.25)'); gr.addColorStop(1, 'rgba(0,0,10,0)');
-  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 3.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  p.rotation.x = -Math.PI / 2; p.position.y = .002; scene.add(p);
-}
-let snow;
-{ // снег
-  const n = 700, a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { a[i * 3] = (Math.random() - .5) * 12; a[i * 3 + 1] = Math.random() * 4.5; a[i * 3 + 2] = (Math.random() - .5) * 9; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3));
-  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d');
-  const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
-  snow = new THREE.Points(g, new THREE.PointsMaterial({ size: .045, map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, color: 0xc9d6f0 }));
-  scene.add(snow);
-}
-
-const car = new THREE.Group(); scene.add(car);
-const paint = new THREE.MeshPhysicalMaterial({ color: 0x1a3274, metalness: .55, roughness: .34, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.0 });
-const CM = {
-  paint, dark: new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: .7 }),
-  glass: new THREE.MeshPhysicalMaterial({ color: 0x07090e, metalness: .2, roughness: .04, clearcoat: 1, envMapIntensity: .9 }),
-  headlight: new THREE.MeshPhysicalMaterial({ color: 0x2a2f38, metalness: .9, roughness: .12, clearcoat: 1 }),
-  taillight: new THREE.MeshPhysicalMaterial({ color: 0x7a0610, roughness: .2, clearcoat: 1, emissive: 0x2a0003 }),
-  reflector: new THREE.MeshStandardMaterial({ color: 0x3a1015, roughness: .4 })
-};
-
-// колесо: шина + колпак Aero 2021+ (10 закрученных лучей)
-function wheel() {
-  const g = new THREE.Group();
-  const prof = [[.229, -.105], [.29, -.118], [.326, -.112], [.338, -.07], [.339, 0], [.338, .07], [.326, .112], [.29, .118], [.229, .105]].map(([r, y]) => new THREE.Vector2(r, y));
-  const tire = new THREE.Mesh(new THREE.LatheGeometry(prof, 64), new THREE.MeshStandardMaterial({ color: 0x18191c, roughness: .85 }));
-  tire.rotation.x = Math.PI / 2; g.add(tire);
-  const sh = new THREE.Shape(); sh.absarc(0, 0, .226, 0, Math.PI * 2, false);
-  for (let k = 0; k < 10; k++) {
-    const h = new THREE.Path(), a0 = k / 10 * Math.PI * 2, L = [], Rr = [];
-    for (let i = 0; i <= 10; i++) {
-      const t = i / 10, r = .078 + .118 * t, c = a0 + .62 * t * t, w = .04 + .2 * t;
-      L.push([r, c - w * .35]); Rr.push([r, c + w * .65]);
-    }
-    const pts = L.concat(Rr.reverse()).map(([r, a]) => [r * Math.cos(a), r * Math.sin(a)]);
-    h.moveTo(...pts[0]); for (const p of pts.slice(1)) h.lineTo(...p); h.closePath(); sh.holes.push(h);
-  }
-  const cover = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .004, bevelSegments: 2, curveSegments: 48 }),
-    new THREE.MeshPhysicalMaterial({ color: 0xc8cbcf, metalness: .55, roughness: .32, clearcoat: .6 }));
-  cover.position.z = .085; g.add(cover);
-  const back = new THREE.Mesh(new THREE.CircleGeometry(.226, 48), new THREE.MeshStandardMaterial({ color: 0x24262b, roughness: .6 }));
-  back.position.z = .045; g.add(back);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(.05, .052, .02, 40), new THREE.MeshPhysicalMaterial({ color: 0x1b1c20, metalness: .4, roughness: .3, clearcoat: 1 }));
-  cap.rotation.x = Math.PI / 2; cap.position.z = .1; g.add(cap);
-  return g;
-}
-const WB = 1.4375, TR = .79;
-for (const x of [WB, -WB]) for (const s of [1, -1]) {
-  const w = wheel(); w.position.set(x, .338, s * TR); if (s < 0) w.rotation.y = Math.PI; car.add(w);
-}
-
-// номер: заглушка «NATAL»
-{
-  const c = document.createElement('canvas'); c.width = 520; c.height = 112; const x = c.getContext('2d');
-  x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 520, 112); x.fillStyle = '#1f3fa8'; x.fillRect(0, 0, 46, 112); x.fillStyle = '#f2c200'; x.fillRect(474, 0, 46, 112);
-  x.fillStyle = '#111'; x.font = '700 78px Onest, sans-serif'; x.textAlign = 'center'; x.fillText('NATAL', 260, 86);
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-  const plate = new THREE.Mesh(new THREE.PlaneGeometry(.52, .112), new THREE.MeshStandardMaterial({ map: t, roughness: .5 }));
-  plate.rotation.y = Math.PI / 2; plate.name = 'plate'; car.add(plate);
-}
-
-const parts = { L: null, R: null, nose: null };
-let anchors = null;
-const ray = new THREE.Raycaster();
-function hit(meshes, from, dir) { ray.set(from, dir.normalize()); return ray.intersectObjects(meshes, false)[0]; }
-
-function placeAll() {
-  for (const k of ['L', 'R', 'cL', 'cR']) if (parts[k]) car.remove(parts[k]);
-  for (const s of [1, -1]) {
-    const h = anchors.ant[s], side = s > 0 ? 'L' : 'R';
-    const clip = makeClip(S.color); clip.position.copy(h.point);
-    const up = V3(0, 1, 0).sub(h.n.clone().multiplyScalar(h.n.y)).normalize();   // «вверх» вдоль стекла
-    clip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(h.n).normalize(), up, h.n));
-    car.add(clip); parts['c' + side] = clip;
-    const a = makeAntler(S.style, S.color, S.size);
-    a.position.copy(h.point).addScaledVector(h.n, .012).addScaledVector(up, -.01);
-    a.rotation.set(s * .14, 0, 0); a.scale.z = s; car.add(a); parts[side] = a;
-  }
-  if (!parts.nose) {
-    const n = new THREE.Mesh(nose(.035), noseMat); n.position.copy(anchors.nose.point).addScaledVector(anchors.nose.n, -.004);
-    n.lookAt(n.position.clone().add(anchors.nose.n)); n.rotateY(-Math.PI / 2); car.add(n); parts.nose = n;
-  }
-  wind(); drawPhotos();
-}
-
-function wind() {
-  // худший случай: боковой порыв в плоскость рога; обычная езда: поток вдоль рога (~⅓ площади)
-  const sz = S.size / 100, A = .0173 * (sz / .22) ** 2, arm = .42 * sz, q = .5 * 1.25 * (120 / 3.6) ** 2 * 2.25 * 1.2;
-  const Mcap = 6.75;   // Н·м: внутренняя щёчка клипсы 50×20×3 мм, PETG ~45 МПа
-  const F2 = q * A, F1 = F2 * .35, m1 = Mcap / (F1 * arm), m2 = Mcap / (F2 * arm);
-  const cls = m2 >= 2 ? 'ok' : 'warn', verdict = m2 >= 2 ? 'можно на трассу' : m2 >= 1.3 ? 'город — да, трасса — сделай меньше' : 'слишком большой для клипсы';
-  $('#wind').innerHTML = `<b class="${cls}">×${m2.toFixed(1)}</b> боковой порыв (${F2.toFixed(0)} Н) · ×${m1.toFixed(1)} в обычной езде<br><span class="${cls}">${verdict}</span>`;
-}
-
-// ---------- виды камеры ----------
-const tw = { from: null, to: null, t: 1 };
-function views() {
-  const a = anchors.ant[1].point, n = anchors.nose.point;
-  return {
-    front: [V3(3.3, 1.75, 3.4), V3(-.1, .85, 0)], side: [V3(.1, 1.15, 6.6), V3(0, .7, 0)],
-    clip: [V3(a.x + .75, a.y + .12, a.z + 1.05), V3(a.x, a.y + .08, a.z)], nose: [V3(n.x + 1.3, n.y + .32, n.z + .75), V3(n.x, n.y, n.z)] };
-}
-function go(v, instant) {
-  const [p, t] = views()[v];
-  if (instant || reduce) { cam.position.copy(p); ctl.target.copy(t); tw.t = 1; return; }
-  tw.from = [cam.position.clone(), ctl.target.clone()]; tw.to = [p, t]; tw.t = 0;
-}
-
-function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight; R.setSize(w, h, false); cam.aspect = w / h;
-  cam.fov = w < 600 ? 40 : 30; cam.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(stage);
-
-let last = performance.now();
-function frame(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (tw.t < 1) {
-    tw.t = Math.min(1, tw.t + dt / .9); const e = tw.t < .5 ? 2 * tw.t * tw.t : 1 - (-2 * tw.t + 2) ** 2 / 2;
-    cam.position.lerpVectors(tw.from[0], tw.to[0], e); ctl.target.lerpVectors(tw.from[1], tw.to[1], e);
-  }
-  if (!reduce) {
-    const p = snow.geometry.attributes.position.array;
-    for (let i = 1; i < p.length; i += 3) { p[i] -= dt * .35; p[i - 1] += Math.sin(now / 900 + i) * dt * .05; if (p[i] < 0) p[i] = 4.5; }
-    snow.geometry.attributes.position.needsUpdate = true;
-  }
-  ctl.update(); R.render(scene, cam); requestAnimationFrame(frame);
-}
-
-// ---------- твоё фото: рога поверх (мир = пиксели исходного снимка) ----------
-const PH = {
-  views: [{ el: $('#ph1'), rect: [120, 1950, 2330, 1470] }, { el: $('#ph2'), rect: [560, 2080, 680, 480] }],
-  near: { x: 806, y: 2338, ppm: 590, yaw: -.98, roll: -.1 }, far: { x: 1003, y: 2268, ppm: 520, yaw: -.98, roll: -.06 },
-  nose: { x: 2046, y: 2962, ppm: 600 },
-  roof: [[300, 2420], [480, 2300], [600, 2276], [800, 2264], [1000, 2266], [1200, 2280], [1400, 2300], [1560, 2330], [1560, 2800], [300, 2800]]
-};
-const PR = new THREE.WebGLRenderer({ antialias: true, alpha: true }); PR.outputEncoding = THREE.sRGBEncoding; PR.toneMapping = THREE.ACESFilmicToneMapping;
-const pscene = new THREE.Scene(); pscene.environment = envFor(PR);
-const psun = new THREE.DirectionalLight(0xffffff, 2.0); psun.position.set(-3, 4, 4); pscene.add(psun, new THREE.HemisphereLight(0xdce8ff, 0x445060, .6));
-const pcam = new THREE.OrthographicCamera(0, 1, 0, -1, -5000, 5000); pcam.position.z = 1000;
-{ // крыша закрывает основание дальнего рога
-  const sh = new THREE.Shape(PH.roof.map(([x, y]) => new THREE.Vector2(x, -y)));
-  const occ = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ colorWrite: false }));
-  occ.position.z = 0; occ.renderOrder = -1; pscene.add(occ);
-}
-const pg = { near: null, far: null, nose: null };
-function drawPhotos() {
-  for (const k of ['near', 'far']) {
-    if (pg[k]) pscene.remove(pg[k]);
-    const c = PH[k], a = makeAntler(S.style, S.color, S.size);
-    a.scale.setScalar(c.ppm); a.position.set(c.x, -c.y, k === 'far' ? -300 : 300);
-    a.rotation.set(0, c.yaw, c.roll, 'YXZ'); a.rotateX(-.12);
-    pscene.add(a); pg[k] = a;
-  }
-  if (!pg.nose) {
-    const n = new THREE.Mesh(nose(.035), noseMat); n.scale.setScalar(PH.nose.ppm); n.position.set(PH.nose.x, -PH.nose.y, 600);
-    n.rotation.set(0, .55, 0); n.rotateY(Math.PI / 2); pscene.add(n); pg.nose = n;
-  }
-  for (const v of PH.views) {
-    const cv = v.el.querySelector('canvas'), w = v.el.clientWidth, h = v.el.clientHeight;
-    if (!w) continue;
-    const dpr = Math.min(devicePixelRatio, 2); cv.width = w * dpr; cv.height = h * dpr;
-    const [x, y, rw, rh] = v.rect;
-    pcam.left = x; pcam.right = x + rw; pcam.top = -y; pcam.bottom = -(y + rh); pcam.updateProjectionMatrix();
-    PR.setSize(cv.width, cv.height, false); PR.render(pscene, pcam);
-    const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); g.drawImage(PR.domElement, 0, 0);
-  }
-}
-const phRO = new ResizeObserver(() => anchors && drawPhotos()); for (const v of PH.views) phRO.observe(v.el);
-
-// ---------- пульт ----------
-function seg(id, key, fn) {
-  $(id).addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    for (const x of $(id).children) x.setAttribute('aria-pressed', x === b);
-    S[key] = b.dataset.v; fn();
-  });
-}
-seg('#style', 'style', () => anchors && placeAll());
-seg('#color', 'color', () => anchors && placeAll());
-seg('#view', 'view', () => anchors && go(S.view));
-$('#size').addEventListener('input', e => { S.size = +e.target.value; $('#szv').textContent = S.size; if (anchors) placeAll(); });
-wind();
-
-// ---------- загрузка машины ----------
-(async () => {
-  const res = await fetch('car.bin'); const total = +res.headers.get('Content-Length') || 0;
-  const rd = res.body.getReader(), chunks = []; let got = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; chunks.push(value); got += value.length;
-    $('#load').textContent = `Загружаю машину… ${(got / 1024).toFixed(0)}${total ? ' из ' + (total / 1024).toFixed(0) : ''} КБ`; }
-  const buf = new Uint8Array(got); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
-  const hl = new DataView(buf.buffer).getUint32(0, true), meta = JSON.parse(new TextDecoder().decode(buf.subarray(4, 4 + hl))), base = 4 + hl;
-  const meshes = {};
-  for (const [name, e] of Object.entries(meta)) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buf.buffer, base + e.pos[0], e.pos[1]), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(buf.buffer, base + e.nrm[0], e.nrm[1]), 3));
-    g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf.buffer, base + e.idx[0], e.idx[1]), 1));
-    car.add(meshes[name] = new THREE.Mesh(g, CM[name]));
-  }
-  car.updateMatrixWorld(true);
-  const gl = [meshes.glass], ant = {};
-  for (const s of [1, -1]) {
-    let best = null;                 // самая высокая точка бокового стекла под окантовкой крыши
-    for (let y = 1.42; y > 1.0; y -= .004) {
-      const h = hit(gl, V3(-.3, y, s * 3), V3(0, 0, -s));
-      if (h && Math.abs(h.face.normal.z) > .9) { best = h; break; }
-    }
-    ant[s] = { point: best.point, n: best.face.normal.clone() };
-  }
-  const hn = hit([meshes.paint], V3(4, .57, 0), V3(-1, 0, 0));
-  const hp = hit([meshes.paint, meshes.dark], V3(4, .43, 0), V3(-1, 0, 0));
-  car.getObjectByName('plate').position.copy(hp.point).add(V3(.012, 0, 0));
-  anchors = { ant, nose: { point: hn.point, n: hn.face.normal.clone() } };
-  $('#load').remove(); placeAll(); go('front', true); requestAnimationFrame(frame);
-})().catch(e => { $('#load').textContent = 'Не удалось загрузить модель: ' + e.message; });
+  const s = document.getElementById('strip'), step = d => { const f = s.querySelector('figure'); s.scrollBy({ left: d * (f.offsetWidth + 16), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  document.getElementById('prev').addEventListener('click', () => step(-1));
+  document.getElementById('next').addEventListener('click', () => step(1));
+  s.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
 }
 </script>
 </body>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>render</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body>
+<!-- Локальный рендер статичных ракурсов: готовая модель Model 3 (Sketchfab, CC BY) + рога, клипса, нос.
+     Модель (model.glb) в репозиторий не кладётся. Запуск — viz/render_shots.js. -->
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script>
+{
+THREE.ColorManagement.legacyMode = false;
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const P = new URLSearchParams(location.search);
+const W = +P.get('w') || 1600, H = +P.get('h') || 1000;
+
+// ---------- рог (u — вперёд по машине, v — вверх), см ----------
+const SK = [
+  { p: [[0, -4], [0, 0], [-2.5, 5], [-5, 10], [-6, 15], [-5, 19.5], [-2.5, 23], [0.8, 24.5]], r: [1.45, 1.45, 1.3, 1.15, 1.0, .85, .7, .5] },
+  { p: [[-1, 2.5], [2.5, 4.5], [5.8, 4]], r: [.95, .8, .5] },
+  { p: [[2.5, 4.5], [4.6, 7.2]], r: [.7, .45] },
+  { p: [[-4.2, 8.5], [-1.5, 11], [0.6, 14.2]], r: [.85, .7, .48] },
+  { p: [[-5.9, 13.5], [-3, 16], [-1.4, 19.2]], r: [.8, .65, .45] },
+  { p: [[-5.5, 17.5], [-8.5, 20], [-9.2, 23.2]], r: [.7, .55, .4] }];
+function sweep(pts, rs, sides, aspect, tipLen) {
+  const pos = [], idx = [], Z = V3(0, 0, 1), n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(), b = t.clone().cross(Z).normalize();
+    for (let k = 0; k < sides; k++) { const a = k / sides * Math.PI * 2, c = Math.cos(a) * rs[i], s = Math.sin(a) * rs[i] * aspect; pos.push(pts[i].x + b.x * c, pts[i].y + b.y * c, s); }
+  }
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < sides; k++) { const a = i * sides + k, b = i * sides + (k + 1) % sides; idx.push(a, b, b + sides, a, b + sides, a + sides); }
+  const end = pts[n - 1].clone().add(pts[n - 1].clone().sub(pts[n - 2]).normalize().multiplyScalar(tipLen));
+  const s0 = pos.length / 3; pos.push(pts[0].x, pts[0].y, 0, end.x, end.y, 0);
+  for (let k = 0; k < sides; k++) { idx.push(s0, (k + 1) % sides, k); const o = (n - 1) * sides; idx.push(s0 + 1, o + k, o + (k + 1) % sides); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+}
+function antlerGeoms(style, sizeCm) {
+  const k = sizeCm / 28.5 * .01, out = [];
+  for (const br of SK) {
+    let pts = br.p.map(([u, v]) => V3(u * k, v * k, 0)), rs = br.r.map(r => r * k * 1.55);
+    if (style === 'smooth') {
+      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), m = (pts.length - 1) * 10, rr = rs; pts = cur.getSpacedPoints(m);
+      rs = pts.map((_, i) => { const f = i / m * (rr.length - 1), j = Math.min(Math.floor(f), rr.length - 2); return rr[j] + (rr[j + 1] - rr[j]) * (f - j); });
+      const g = sweep(pts, rs, 16, .78, rs[rs.length - 1] * .9); g.computeVertexNormals(); out.push(g);
+      for (const [p, r] of [[pts[0], rs[0]], [pts[pts.length - 1], rs[rs.length - 1]]]) { const sp = new THREE.SphereGeometry(r, 16, 12); sp.scale(1, 1, .78); sp.translate(p.x, p.y, 0); out.push(sp); }
+    } else { const g = sweep(pts, rs.map(r => r * 1.15), 4, .62, rs[rs.length - 1] * 2.6).toNonIndexed(); g.computeVertexNormals(); out.push(g); }
+  }
+  return out;
+}
+const amat = (c, style) => new THREE.MeshPhysicalMaterial({ color: { white: 0xf3f1ec, gray: 0x8a8f96, clear: 0xdcefff }[c], roughness: c === 'clear' ? .1 : .45,
+  clearcoat: .35, transparent: c === 'clear', opacity: c === 'clear' ? .55 : 1, flatShading: style === 'cyber', side: THREE.DoubleSide });
+
+// ---------- сцена ----------
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setSize(W, H); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(R.domElement);
+const scene = new THREE.Scene();
+{ // студия: светлые софтбоксы дают «отлив» на металлике
+  const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(R);
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.MeshBasicMaterial({ color: 0x3a3f4a, side: THREE.BackSide })));
+  const box = (w, h, d, x, y, z, c) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c })); b.position.set(x, y, z); sc.add(b); };
+  box(18, .2, 5, 0, 9, 0, 0xffffff); box(.2, 4, 20, -16, 4, 0, 0xdfe7ff); box(.2, 3, 14, 16, 3, 0, 0xfff0db);
+  box(10, 5, .2, 0, 3, -16, 0xe9eef8); box(10, 5, .2, 0, 3, 16, 0xcfd6e6); box(60, .2, 60, 0, -1, 0, 0x8c8a86);
+  scene.environment = pm.fromScene(sc, .02).texture;
+}
+scene.background = new THREE.Color(P.get('bg') || '#dfe4ec');
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-3, 8, -4); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 20 }); sun.shadow.radius = 6; sun.shadow.bias = -.0004;
+scene.add(sun, new THREE.HemisphereLight(0xeef3ff, 0x55524e, .5));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .28 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+const cam = new THREE.PerspectiveCamera(+P.get('fov') || 28, W / H, .02, 100);
+
+// колпак Aero 2021+: светло-серебристый диск с 10 закрученными прорезями
+function aeroCover(r) {
+  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2, false);
+  for (let k = 0; k < 10; k++) {
+    const h = new THREE.Path(), a0 = k / 10 * Math.PI * 2, L = [], Rr = [];
+    for (let i = 0; i <= 12; i++) { const t = i / 12, rr = r * (.3 + .58 * t), c = a0 + .5 * t, w = .07 + .24 * t; L.push([rr, c - w * .4]); Rr.push([rr, c + w * .6]); }
+    const pts = L.concat(Rr.reverse()).map(([rr, a]) => [rr * Math.cos(a), rr * Math.sin(a)]);
+    h.moveTo(...pts[0]); for (const p of pts.slice(1)) h.lineTo(...p); h.closePath(); sh.holes.push(h);
+  }
+  const g = new THREE.Group();
+  const cov = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .01, bevelEnabled: true, bevelThickness: .008, bevelSize: .005, bevelSegments: 3, curveSegments: 64 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xc4c7cb, metalness: .55, roughness: .3, clearcoat: .7 }));
+  const back = new THREE.Mesh(new THREE.CircleGeometry(r, 64), new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: .7 })); back.position.z = -.03;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * .2, r * .21, .02, 48), new THREE.MeshPhysicalMaterial({ color: 0x15161a, metalness: .3, roughness: .25, clearcoat: 1 }));
+  cap.rotation.x = Math.PI / 2; cap.position.z = .015;
+  for (const m of [cov, back, cap]) { m.castShadow = true; g.add(m); }
+  return g;
+}
+
+const paint = new THREE.MeshPhysicalMaterial({ color: 0x1a2d66, metalness: .62, roughness: .3, clearcoat: 1, clearcoatRoughness: .03 });
+const ray = new THREE.Raycaster();
+const hitList = (objs, from, dir) => { ray.set(from, dir.clone().normalize()); return ray.intersectObjects(objs, true); };
+
+new THREE.GLTFLoader().load('model.glb', gl => {
+  const car = gl.scene; car.scale.setScalar(.01); car.position.y = .745;
+  const glassFL = [], glassFR = [], bodyMeshes = [], wheels = [];
+  car.traverse(o => {
+    if (!o.isMesh) return;
+    o.castShadow = true; o.receiveShadow = true;
+    const mn = (o.material.name || '');
+    if (mn === 'primary' || mn === 'primary.001') { o.material = paint; bodyMeshes.push(o); }
+    if (o.name.startsWith('door_lf_glass')) glassFL.push(o);
+    if (o.name.startsWith('door_rf_glass')) glassFR.push(o);
+    if (/^wheels(\.001)?_wheels\.6/.test(o.name)) o.visible = false;   // спицы штатных дисков — под колпаком не видны
+  });
+  scene.add(car); car.updateMatrixWorld(true);
+
+  // колпаки на все колёса (центры — из геометрии шин модели)
+  for (const [z, s] of [[-1.757, -1], [-1.757, 1], [1.447, -1], [1.447, 1]]) {
+    const c = aeroCover(.285); c.position.set(s * 1.062, .373, z); c.rotation.y = s * Math.PI / 2; scene.add(c);
+  }
+
+  // номер-заглушка и нос
+  const front = hitList(bodyMeshes, V3(0, .6, -5), V3(0, 0, 1))[0];
+  const cv = document.createElement('canvas'); cv.width = 520; cv.height = 112; const x = cv.getContext('2d');
+  x.fillStyle = '#f2f2ee'; x.fillRect(0, 0, 520, 112); x.fillStyle = '#1f3fa8'; x.fillRect(0, 0, 46, 112); x.fillStyle = '#f2c200'; x.fillRect(474, 0, 46, 112);
+  x.fillStyle = '#fff'; x.font = '700 22px sans-serif'; x.fillText('P', 14, 98); x.fillStyle = '#111'; x.font = '700 80px sans-serif'; x.textAlign = 'center'; x.fillText('NATAL', 260, 86);
+  const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const ph = hitList(car.children, V3(0, .39, -5), V3(0, 0, 1))[0];
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(.52, .112, .006), [0, 0, 0, 0, new THREE.MeshStandardMaterial({ map: tex, roughness: .45 }), new THREE.MeshStandardMaterial({ color: 0x222222 })].map(m => m || new THREE.MeshStandardMaterial({ color: 0x222222 })));
+  plate.material[4] = new THREE.MeshStandardMaterial({ map: tex, roughness: .45 }); plate.rotation.y = Math.PI;
+  plate.position.set(0, .39, ph.point.z - .006); plate.castShadow = true; scene.add(plate);
+  const nh = hitList(bodyMeshes, V3(0, .61, -5), V3(0, 0, 1))[0];
+  const ng = new THREE.SphereGeometry(.035, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2); ng.rotateX(-Math.PI / 2);
+  const nose = new THREE.Mesh(ng, new THREE.MeshPhysicalMaterial({ color: 0xd3202e, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 }));
+  nose.position.copy(nh.point).add(V3(0, 0, .004)); nose.castShadow = true; scene.add(nose);
+
+  // рога: на верхней кромке передних стёкол, у задней стойки двери
+  const style = P.get('style') || 'cyber', color = P.get('color') || 'white', size = +P.get('size') || 26;
+  const anchor = {};
+  for (const [s, list] of [[-1, glassFL], [1, glassFR]]) {
+    let best = null;
+    for (let y = 1.6; y > 1.1; y -= .002) { const h = hitList(list, V3(s * 3, y, +P.get('az') || -.3), V3(-s, 0, 0))[0]; if (h) { best = h; break; } }
+    const n = best.face.normal.clone().transformDirection(best.object.matrixWorld); if (n.x * s < 0) n.negate();
+    const up = V3(0, 1, 0).sub(n.clone().multiplyScalar(n.y)).normalize();
+    const m = amat(color, 'smooth');
+    const clip = new THREE.Group();
+    const outer = new THREE.Mesh(new THREE.BoxGeometry(.05, .045, .006), m); outer.position.set(0, -.019, .0035);
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(.05, .0025, .014), m); bridge.position.set(0, .0012, -.0015);
+    clip.add(outer, bridge); clip.position.copy(best.point);
+    clip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(n).normalize(), up, n));
+    clip.traverse(o => o.castShadow = true); scene.add(clip);
+    const a = new THREE.Group(), am = amat(color, style);
+    for (const g of antlerGeoms(style, size)) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
+    // в локальных осях рога u = +X; у машины «вперёд» = -Z
+    a.position.copy(best.point).addScaledVector(n, .013).addScaledVector(up, -.012);
+    a.rotation.y = Math.PI / 2; a.rotateX(s * .16);      // плоскость рога вдоль потока (u -> вперёд, -Z), верх чуть наружу
+    scene.add(a); anchor[s] = best.point.clone();
+  }
+  window.ANCH = { L: anchor[-1], R: anchor[1], nose: nose.position.clone() };
+
+  const v = P.get('view') || 'hero', A = anchor[-1], N = nose.position;
+  const views = {
+    hero: [V3(-6.2, 1.95, -3.9), V3(0, .76, -.55)],
+    hero2: [V3(-3.3, 1.75, -1.9), V3(-.3, 1.08, -.35)],
+    front: [V3(0, 1.25, -6.6), V3(0, .82, 0)],
+    side: [V3(-6.9, 1.15, -.1), V3(0, .78, -.1)],
+    rear: [V3(4.3, 1.9, 5.0), V3(0, .75, .2)],
+    clip: [V3(A.x - 1.0, A.y + .12, A.z - .75), V3(A.x, A.y + .07, A.z)],
+    nose: [V3(N.x - .9, N.y + .35, N.z - 1.25), V3(N.x, N.y - .02, N.z + .05)],
+    top: [V3(-2.6, 3.4, -3.4), V3(0, 1.0, -.1)]
+  }[v];
+  cam.position.copy(views[0]); cam.lookAt(views[1]); cam.updateProjectionMatrix();
+  R.render(scene, cam); document.title = 'done';
+}, undefined, e => { document.title = 'error ' + e.message; });
+}
+</script>
+</body></html>
