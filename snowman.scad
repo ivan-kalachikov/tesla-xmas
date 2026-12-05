@@ -12,11 +12,18 @@ z2 = z1 + r1 + r2 - 3.5;
 z3 = z2 + r2 + r3 - 3;
 top = z3 + r3;
 
+// сугроб-основание Ø30: в 6+ раз крепче на опрокидывание, чем «пятка» Ø15
+module snow_mound() {
+    hull() { cylinder(d = 30, h = 0.8); cylinder(d = 16, h = 3.5); }
+    for (a = [20 : 72 : 380]) rotate(a) translate([10, 0, 0]) scale([1, 1, 0.45]) sphere(4.5);
+}
+
 module body() difference() {
     union() {
         translate([0, 0, z1]) sphere(r1);
         translate([0, 0, z2]) sphere(r2);
         translate([0, 0, z3]) sphere(r3);
+        snow_mound();
     }
     translate([0, 0, -50]) cube(100, center = true);                 // плоский низ
     // глаза

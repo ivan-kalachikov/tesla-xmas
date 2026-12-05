@@ -65,7 +65,7 @@ module deer() {
 }
 
 module base() {
-    L = 40 * scale_k + 6; W = 16; H = 3.2;
+    L = 40 * scale_k + 10; W = 22; H = 3.2;   // широкая подставка = запас по скотчу на трассе
     difference() {
         hull() {
             translate([-L/2 + W/2, 0, 0]) cylinder(d = W, h = H - 0.8);

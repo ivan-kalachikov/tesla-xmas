@@ -36,7 +36,7 @@ module ear() difference() {
 }
 
 module pad() {
-    L = 30; W = 14; H = 2.6;
+    L = 36; W = 18; H = 2.6;   // крупная площадка = запас по скотчу
     difference() {
         hull() {
             for (x = [-L/2 + W/2, L/2 - W/2]) {
@@ -59,8 +59,8 @@ else if (part == "set") {
     translate([28, 0, 0]) mirror([1, 0, 0]) antler();
     translate([54, 6, 0]) ear();
     translate([64, 6, 0]) ear();
-    translate([10, -16, 0]) pad();
-    translate([45, -16, 0]) pad();
+    translate([10, -18, 0]) pad();
+    translate([52, -18, 0]) pad();
 } else {
     pad();
     translate([2, thick/2, 2.6]) rotate([90, 0, 0]) antler();
