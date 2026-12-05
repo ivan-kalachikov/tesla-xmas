@@ -106,7 +106,7 @@ const hitList = (objs, from, dir) => { ray.set(from, dir.clone().normalize()); r
 
 new THREE.GLTFLoader().load('model.glb', async gl => {
   const car = gl.scene; car.scale.setScalar(.01); car.position.y = .745;
-  const glassFL = [], glassFR = [], bodyMeshes = [], wheels = [];
+  const glassFL = [], glassFR = [], glassRL = [], glassRR = [], bodyMeshes = [], wheels = [];
   car.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
@@ -115,6 +115,8 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     if (o.name.startsWith('chrome.001')) o.material = new THREE.MeshPhysicalMaterial({ color: 0xe4e6ea, metalness: .65, roughness: .28, clearcoat: 1 });   // задний значок T — светлый хром
     if (o.name.startsWith('door_lf_glass')) glassFL.push(o);
     if (o.name.startsWith('door_rf_glass')) glassFR.push(o);
+    if (o.name.startsWith('door_lr_glass')) glassRL.push(o);
+    if (o.name.startsWith('door_rr_glass')) glassRR.push(o);
     if (/^wheels(\.001)?_wheels\.6/.test(o.name)) o.visible = false;   // спицы штатных дисков — под колпаком не видны
   });
   scene.add(car); car.updateMatrixWorld(true);
@@ -157,7 +159,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     a.position.copy(best.point).add(V3(0, .004, .006)); a.rotation.y = Math.PI / 2;
     scene.add(a); anchor[s] = best.point.clone();
   }
-  else for (const [s, list] of [[-1, glassFL], [1, glassFR]]) {
+  else for (const [s, list] of P.get('ag') === 'rear' ? [[-1, glassRL], [1, glassRR]] : [[-1, glassFL], [1, glassFR]]) {
     let best = null;
     for (let y = 1.6; y > 1.1; y -= .002) { const h = hitList(list, V3(s * 3, y, +P.get('az') || -.3), V3(-s, 0, 0))[0]; if (h) { best = h; break; } }
     const n = best.face.normal.clone().transformDirection(best.object.matrixWorld); if (n.x * s < 0) n.negate();
