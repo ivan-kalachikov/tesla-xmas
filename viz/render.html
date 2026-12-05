@@ -149,15 +149,21 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     // верхний угол лобового: площадка на VHB прямо на стекле, клин выравнивает рог по вертикали
     const best = hitList(wsGlass, V3(s * (+P.get('wx') || .6), 3, +P.get('wz') || -.44), V3(0, -1, 0))[0];
     const n = best.face.normal.clone().transformDirection(best.object.matrixWorld); if (n.y < 0) n.negate();
-    const m = amat(color, 'smooth');
+    const m = amat(P.get('padc') || color, 'smooth'), pw = +P.get('pw') || .05, pl = +P.get('pl') || .07, sock = P.get('sock') === '1';
     const fwd = V3(0, 0, -1).sub(n.clone().multiplyScalar(-n.z)).normalize();
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(.05, .004, .07), m);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(pw, .004, pl), m);
     pad.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd.clone().cross(n).normalize().negate(), n, fwd.clone().negate()));
     pad.position.copy(best.point).addScaledVector(n, .002); pad.castShadow = true; scene.add(pad);
-    const wedge = new THREE.Mesh(new THREE.BoxGeometry(.03, .022, .045), m); wedge.position.copy(best.point).add(V3(0, .009, 0)); wedge.castShadow = true; scene.add(wedge);
+    const wh = sock ? .034 : .022, wedge = new THREE.Mesh(new THREE.BoxGeometry(sock ? .04 : .03, wh, sock ? .075 : .045), m);
+    wedge.position.copy(best.point).add(V3(0, wh / 2 - .002, 0)); wedge.castShadow = true; scene.add(wedge);
+    if (sock) {   // ласточкин хвост вдоль потока: рог вдвигается спереди назад до упора, защёлка спереди
+      const am0 = amat(color, 'smooth');
+      const ten = new THREE.Mesh(new THREE.BoxGeometry(.022, .012, .06), am0); ten.position.copy(best.point).add(V3(0, wh - .002 + .006, .004)); scene.add(ten);
+      const stop = new THREE.Mesh(new THREE.BoxGeometry(.04, .012, .006), m); stop.position.copy(best.point).add(V3(0, wh - .002 + .006, .0375)); scene.add(stop);
+    }
     const a = new THREE.Group(), am = amat(color, style);
     for (const g of antlerGeoms(style, size)) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
-    a.position.copy(best.point).add(V3(0, .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * .12);
+    a.position.copy(best.point).add(V3(0, sock ? .042 : .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * .12);
     scene.add(a); anchor[s] = best.point.clone();
   }
   else if (P.get('mount') === 'mirror') for (const s of [-1, 1]) {
