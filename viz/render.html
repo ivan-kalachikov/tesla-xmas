@@ -62,30 +62,41 @@ const scene = new THREE.Scene();
   box(10, 5, .2, 0, 3, -16, 0xe9eef8); box(10, 5, .2, 0, 3, 16, 0xcfd6e6); box(60, .2, 60, 0, -1, 0, 0x8c8a86);
   scene.environment = pm.fromScene(sc, .02).texture;
 }
-scene.background = new THREE.Color(P.get('bg') || '#dfe4ec');
+const BG = P.get('bg') || '#2c3039'; scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 12, 34);   // тёмная студия — белые рога видно
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-3, 8, -4); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 20 }); sun.shadow.radius = 6; sun.shadow.bias = -.0004;
 scene.add(sun, new THREE.HemisphereLight(0xeef3ff, 0x55524e, .5));
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .28 }));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ color: '#3b3f48', roughness: .85, metalness: 0 }));
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const cam = new THREE.PerspectiveCamera(+P.get('fov') || 28, W / H, .02, 100);
 
 // колпак Aero 2021+: светло-серебристый диск с 10 закрученными прорезями
+// колпак 18" Aero (2021+), как на фото: 5 «стрелок» из пар спиц, сходящихся к центру, внешнее кольцо, чёрный центр с T
 function aeroCover(r) {
-  const sh = new THREE.Shape(); sh.absarc(0, 0, r, 0, Math.PI * 2, false);
-  for (let k = 0; k < 10; k++) {
-    const h = new THREE.Path(), a0 = k / 10 * Math.PI * 2, L = [], Rr = [];
-    for (let i = 0; i <= 12; i++) { const t = i / 12, rr = r * (.3 + .58 * t), c = a0 + .5 * t, w = .07 + .24 * t; L.push([rr, c - w * .4]); Rr.push([rr, c + w * .6]); }
-    const pts = L.concat(Rr.reverse()).map(([rr, a]) => [rr * Math.cos(a), rr * Math.sin(a)]);
-    h.moveTo(...pts[0]); for (const p of pts.slice(1)) h.lineTo(...p); h.closePath(); sh.holes.push(h);
+  const silver = new THREE.MeshPhysicalMaterial({ color: 0xc9ccd0, metalness: .5, roughness: .34, clearcoat: .6 });
+  const g = new THREE.Group(), ex = { depth: .012, bevelEnabled: true, bevelThickness: .007, bevelSize: .004, bevelSegments: 3, curveSegments: 64 };
+  const ring = new THREE.Shape(); ring.absarc(0, 0, r, 0, Math.PI * 2, false);
+  const hole = new THREE.Path(); hole.absarc(0, 0, r * .86, 0, Math.PI * 2, true); ring.holes.push(hole);
+  g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(ring, ex), silver));
+  for (let k = 0; k < 5; k++) for (const side of [-1, 1]) {
+    const th = k / 5 * Math.PI * 2 + Math.PI / 2, P = [];
+    // спица: острый кончик у центра (r .23), к ободу расширяется; пара спиц расходится буквой V
+    const n = 10, L = [], Rr = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, rr = r * (.27 + .62 * t), c = th + side * (.025 + .235 * t) + .03 * t, w = .01 + .33 * t ** .8;
+      L.push([rr, c - w / 2]); Rr.push([rr, c + w / 2]);
+    }
+    const pts = L.concat(Rr.reverse()).map(([rr, a]) => new THREE.Vector2(rr * Math.cos(a), rr * Math.sin(a)));
+    g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts), { ...ex, depth: .016 }), silver));
   }
-  const g = new THREE.Group();
-  const cov = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .01, bevelEnabled: true, bevelThickness: .008, bevelSize: .005, bevelSegments: 3, curveSegments: 64 }),
-    new THREE.MeshPhysicalMaterial({ color: 0xc4c7cb, metalness: .55, roughness: .3, clearcoat: .7 }));
-  const back = new THREE.Mesh(new THREE.CircleGeometry(r, 64), new THREE.MeshStandardMaterial({ color: 0x1d1f23, roughness: .7 })); back.position.z = -.03;
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * .2, r * .21, .02, 48), new THREE.MeshPhysicalMaterial({ color: 0x15161a, metalness: .3, roughness: .25, clearcoat: 1 }));
-  cap.rotation.x = Math.PI / 2; cap.position.z = .015;
-  for (const m of [cov, back, cap]) { m.castShadow = true; g.add(m); }
+  const back = new THREE.Mesh(new THREE.CircleGeometry(r * .95, 64), new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: .8 })); back.position.z = -.035;
+  const disc = new THREE.Mesh(new THREE.RingGeometry(r * .3, r * .62, 64), new THREE.MeshStandardMaterial({ color: 0x5b5f64, metalness: .6, roughness: .5 })); disc.position.z = -.03;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(r * .18, r * .19, .02, 48), new THREE.MeshPhysicalMaterial({ color: 0x111215, metalness: .3, roughness: .25, clearcoat: 1 }));
+  cap.rotation.x = Math.PI / 2; cap.position.z = .012;
+  const T = new THREE.Shape([[-.6, .5], [.6, .5], [.6, .32], [.1, .32], [.1, -.6], [-.1, -.6], [-.1, .32], [-.6, .32]].map(([x, y]) => new THREE.Vector2(x * r * .12, y * r * .12)));
+  const logo = new THREE.Mesh(new THREE.ExtrudeGeometry(T, { depth: .003, bevelEnabled: false }), silver); logo.position.z = .022;
+  for (const m of [back, disc, cap, logo]) g.add(m);
+  g.traverse(o => o.isMesh && (o.castShadow = true));
   return g;
 }
 
@@ -160,7 +171,8 @@ new THREE.GLTFLoader().load('model.glb', gl => {
     rear: [V3(4.3, 1.9, 5.0), V3(0, .75, .2)],
     clip: [V3(A.x - 1.0, A.y + .12, A.z - .75), V3(A.x, A.y + .07, A.z)],
     nose: [V3(N.x - .9, N.y + .35, N.z - 1.25), V3(N.x, N.y - .02, N.z + .05)],
-    top: [V3(-2.6, 3.4, -3.4), V3(0, 1.0, -.1)]
+    top: [V3(-2.6, 3.4, -3.4), V3(0, 1.0, -.1)],
+    wheel: [V3(-2.5, .5, -1.95), V3(-1.06, .373, -1.757)]
   }[v];
   cam.position.copy(views[0]); cam.lookAt(views[1]); cam.updateProjectionMatrix();
   R.render(scene, cam); document.title = 'done';
