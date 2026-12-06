@@ -1,0 +1,361 @@
+"""Deer set for Tesla Model 3: antlers on clear windscreen bases (bayonet + O-ring click),
+red nose, and Feliz NA[T]AL letters with mounting templates.
+
+    python3 deer_set.py            # writes ../stl/deer/*.stl
+
+All sizes in mm. Frames:
+  antler frame  a: x forward, y up, z outward (right side); origin = antler base point
+  base frame    b: x forward along the glass, z = glass normal, y = z cross x (inward on the right)
+The right-hand parts are built; left ones are mirror images.
+"""
+import os, sys, math
+import numpy as np
+import trimesh
+from manifold3d import Manifold, Mesh, CrossSection, FillRule
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', 'stl', 'deer')
+sys.path.insert(0, HERE)
+from textoutline import text_contours
+
+# ---------------------------------------------------------------- measured on the car model (right side)
+# windscreen normal at the mount point, in the antler frame (x fwd, y up, z out); glass ~19 deg from horizontal
+N_A = np.array([0.30023, 0.94399, 0.13690])
+# glass height under the base footprint, relative to the tangent plane at the pedestal, in base frame (u fwd, v lat):
+#   g(u, v) = a u^2 + b u v + c v^2 + d u + e v      (fit rms 0.08 mm; radii ~3.0 m fore-aft, ~4.3 m across)
+GLASS = (-1.69255e-04, 2.68127e-05, -1.14958e-04, 5.42477e-03, -6.17911e-03)
+
+# ---------------------------------------------------------------- bayonet dimensions (base frame, z from glass)
+DROP_A, DROP_B, DROP_CX = 70.0, 50.0, -8.0   # drop: 140 x 100 ellipse, centre 8 mm behind the pedestal
+DROP_H, DROP_EDGE, DROP_TAPER = 8.0, 1.2, 8.0
+Z_TOP = 20.0                                  # pedestal top face (burr rests here)
+PED_R = 18.0                                  # pedestal top radius
+BORE_R = 10.25                                # plug is r 10.0
+PLUG_R, PLUG_LEN = 10.0, 12.0
+LUG_R, LUG_W, LUG_H0, LUG_H1 = 13.0, 6.0, -9.0, -5.0   # lugs: radius, width, from..to below the burr
+SLOT_R, SLOT_W = 13.5, 6.8
+TWIST = 30.0                                  # degrees; right side locks clockwise seen from above
+LOCK_ANG = 90.0                               # lugs sit across the car (+/- y) when locked
+G0, G1, NOTCH = Z_TOP + LUG_H0 - 0.4, Z_TOP + LUG_H1 + 0.25, 0.6
+ORING_R0, ORING_R1, ORING_D = 12.2, 16.0, 2.2   # groove for O-ring 24 x 3 mm
+ROD_R, ROD_H0, ROD_H1 = 3.2, -PLUG_LEN - 1, 9.0   # 6 mm steel rod, 22 mm long
+
+SEG = 96
+
+
+def to_mf(tm):
+    return Manifold(Mesh(vert_properties=np.asarray(tm.vertices, np.float32), tri_verts=np.asarray(tm.faces, np.uint32)))
+
+
+def to_tm(mf):
+    m = mf.to_mesh()
+    return trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=True)
+
+
+def frame_matrix(x, z):
+    x = x - np.dot(x, z) * z; x /= np.linalg.norm(x); y = np.cross(z, x)
+    M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2] = x, y, z
+    return M
+
+
+def revolve(profile, seg=SEG):
+    return Manifold.revolve(CrossSection([profile]), seg)
+
+
+def sector(r0, r1, a0, a1, n=48):
+    a = np.radians(np.linspace(a0, a1, n))
+    pts = [(r1 * math.cos(t), r1 * math.sin(t)) for t in a] + [(r0 * math.cos(t), r0 * math.sin(t)) for t in a[::-1]]
+    return CrossSection([pts])
+
+
+def box_at_angle(r0, r1, w, z0, z1, ang):
+    b = Manifold.cube((r1 - r0, w, z1 - z0)).translate((r0, -w / 2, z0))
+    return b.rotate((0, 0, ang))
+
+
+def save(mf, name):
+    tm = to_tm(mf)
+    tm.export(os.path.join(OUT, name))
+    e = tm.extents
+    print(f'{name:28s} {e[0]:6.1f} x {e[1]:6.1f} x {e[2]:6.1f} mm   {tm.volume / 1000:6.1f} cm3  watertight={tm.is_watertight}')
+    return tm
+
+
+def on_bed(mf):
+    lo = np.asarray(mf.bounding_box()[:3])
+    hi = np.asarray(mf.bounding_box()[3:])
+    return mf.translate((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]))
+
+
+# ================================================================ antler
+def antler_right():
+    src = trimesh.load(os.path.join(HERE, 'assets', 'antler_gjuroo_right.glb')).to_geometry()
+    a = math.radians(70)   # same pose as the render: beam back, brow tine forward
+    R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+    src.vertices = src.vertices @ R.T * 200.0          # 1 model unit = 200 mm (size 20 in the render)
+    src.merge_vertices()
+    if src.volume < 0:
+        src.invert()
+    ant = to_mf(src).trim_by_plane(tuple(N_A), 0.0)     # cut flat at the skull contact, square to the glass normal
+
+    L = frame_matrix(np.array([1.0, 0, 0]), N_A)       # plug frame inside the antler frame
+    rng = np.random.default_rng(7)
+    burr = revolve([(0, 0), (15.5, 0), (16.8, .8), (17.3, 2.0), (17.2, 3.2), (16.4, 4.4), (14.5, 5.6), (11.5, 7.0), (9.0, 8.5), (0, 8.5)])
+    pearls = []
+    for i in range(26):   # bumpy coronet
+        t = 2 * math.pi * i / 26 + rng.uniform(-.08, .08)
+        r, z, rad = rng.uniform(16.0, 16.8), rng.uniform(1.6, 4.4), rng.uniform(1.3, 2.0)
+        pearls.append(Manifold.sphere(rad, 20).translate((r * math.cos(t), r * math.sin(t), z)))
+    burr = Manifold.batch_boolean([burr] + pearls, OpType_add())
+    plug = revolve([(0, -PLUG_LEN), (PLUG_R - 1, -PLUG_LEN), (PLUG_R, -PLUG_LEN + 1), (PLUG_R, .5), (0, .5)])
+    lugs = [box_at_angle(PLUG_R - .5, LUG_R, LUG_W, LUG_H0, LUG_H1, LOCK_ANG + k * 180) for k in (0, 1)]
+    mount = Manifold.batch_boolean([burr, plug] + lugs, OpType_add())
+    rod = Manifold.cylinder(ROD_H1 - ROD_H0, ROD_R, ROD_R, 40).translate((0, 0, ROD_H0))
+    mount = mount.transform(L[:3, :])
+    rod = rod.transform(L[:3, :])
+    return (ant + mount) - rod
+
+
+def OpType_add():
+    from manifold3d import OpType
+    return OpType.Add
+
+
+def fit_bed(mf, size=250.0, tries=4000, seed=3):
+    """Find a rotation that fits the part into a size^3 cube (the antler only fits diagonally)."""
+    tm = to_tm(mf)
+    hull = tm.convex_hull.vertices
+    rng = np.random.default_rng(seed)
+    best = None
+    for _ in range(tries):
+        q = rng.normal(size=4); q /= np.linalg.norm(q)
+        Rm = trimesh.transformations.quaternion_matrix(q)[:3, :3]
+        p = hull @ Rm.T
+        e = p.max(0) - p.min(0)
+        score = e.max()
+        if best is None or score < best[0]:
+            best = (score, Rm, e)
+    score, Rm, e = best
+    # local refinement
+    for step in (.05, .02, .01, .005):
+        improved = True
+        while improved:
+            improved = False
+            for ax in np.eye(3):
+                for sgn in (-1, 1):
+                    Rt = trimesh.transformations.rotation_matrix(sgn * step, ax)[:3, :3] @ Rm
+                    p = hull @ Rt.T; e2 = p.max(0) - p.min(0)
+                    if e2.max() < score - 1e-6:
+                        score, Rm, e, improved = e2.max(), Rt, e2, True
+    M = np.eye(4); M[:3, :3] = Rm
+    return on_bed(mf.transform(M[:3, :])), e
+
+
+# ================================================================ base (drop + pedestal + bayonet)
+def glass(u, v):
+    a, b, c, d, e = GLASS
+    return a * u * u + b * u * v + c * v * v + d * u + e * v
+
+
+def drop_mesh(nr=36, nphi=180):
+    # rings denser at the rim
+    rho = 1 - (1 - np.linspace(0, 1, nr + 1)[1:]) ** 1.6
+    phi = np.linspace(0, 2 * math.pi, nphi, endpoint=False)
+    V, F = [], []
+    def thick(r, ph):
+        R = math.hypot(DROP_A * math.cos(ph), DROP_B * math.sin(ph))
+        d = (1 - r) * R
+        return DROP_EDGE + (DROP_H - DROP_EDGE) * math.sin(math.pi / 2 * min(d / DROP_TAPER, 1.0))
+    def uv(r, ph):
+        return DROP_CX + DROP_A * r * math.cos(ph), DROP_B * r * math.sin(ph)
+    # top: centre + rings; bottom: centre + rings
+    u0, v0 = DROP_CX, 0.0
+    V.append((u0, v0, glass(u0, v0) + DROP_H)); top_c = 0
+    top = []
+    for r in rho:
+        ring = []
+        for ph in phi:
+            u, v = uv(r, ph); ring.append(len(V)); V.append((u, v, glass(u, v) + thick(r, ph)))
+        top.append(ring)
+    V.append((u0, v0, glass(u0, v0))); bot_c = len(V) - 1
+    bot = []
+    for r in rho:
+        ring = []
+        for ph in phi:
+            u, v = uv(r, ph); ring.append(len(V)); V.append((u, v, glass(u, v)))
+        bot.append(ring)
+    n = nphi
+    for j in range(n):
+        k = (j + 1) % n
+        F.append((top_c, top[0][j], top[0][k])); F.append((bot_c, bot[0][k], bot[0][j]))
+        for i in range(nr - 1):
+            a, b, c, d = top[i][j], top[i][k], top[i + 1][k], top[i + 1][j]
+            F += [(a, d, c), (a, c, b)]
+            a, b, c, d = bot[i][j], bot[i][k], bot[i + 1][k], bot[i + 1][j]
+            F += [(a, c, d), (a, b, c)]
+        a, b, c, d = top[-1][j], top[-1][k], bot[-1][k], bot[-1][j]   # rim wall
+        F += [(a, d, c), (a, c, b)]
+    tm = trimesh.Trimesh(np.array(V), np.array(F), process=True)
+    if tm.volume < 0:
+        tm.invert()
+    return to_mf(tm)
+
+
+def base_right():
+    drop = drop_mesh()
+    zj = DROP_H - 3
+    prof = [(0, zj)]
+    for z in np.linspace(zj, Z_TOP - .8, 24):
+        prof.append((PED_R + 7.0 * math.exp(-max(z - DROP_H + .5, 0) / 2.6), z))
+    prof += [(PED_R - .2, Z_TOP - .3), (PED_R - .8, Z_TOP), (0, Z_TOP)]
+    ped = revolve(prof)
+    body = drop + ped
+    cut = [Manifold.cylinder(Z_TOP + 1 - (Z_TOP - PLUG_LEN - .8), BORE_R, BORE_R, SEG).translate((0, 0, Z_TOP - PLUG_LEN - .8))]
+    entry = LOCK_ANG + TWIST
+    hw = math.degrees((SLOT_W / 2) / SLOT_R) + 1.5
+    for k in (0, 180):
+        cut.append(box_at_angle(BORE_R - .5, SLOT_R, SLOT_W, G0, Z_TOP + 1, entry + k))                     # entry slot
+        cut.append(sector(BORE_R - .5, SLOT_R, LOCK_ANG + k - hw, entry + k + hw).extrude(G1 - G0).translate((0, 0, G0)))  # twist groove
+        cut.append(sector(BORE_R - .5, SLOT_R, LOCK_ANG + k - hw, LOCK_ANG + k + hw).extrude(NOTCH + .01).translate((0, 0, G1 - .005)))  # click notch
+    cut.append(sector(ORING_R0, ORING_R1, 0, 360, 120).extrude(ORING_D + 1).translate((0, 0, Z_TOP - ORING_D)))
+    from manifold3d import OpType
+    return body - Manifold.batch_boolean(cut, OpType.Add)
+
+
+def print_pose_base(mf):
+    """Tilt the base so the plane through its rim is level: the concave underside then needs the least support."""
+    ph = np.linspace(0, 2 * math.pi, 180, endpoint=False)
+    u, v = DROP_CX + DROP_A * np.cos(ph), DROP_B * np.sin(ph)
+    p, q, r = np.linalg.lstsq(np.c_[u, v, np.ones_like(u)], glass(u, v), rcond=None)[0]
+    n = np.array([-p, -q, 1.0]); n /= np.linalg.norm(n)
+    ax = np.cross(n, [0, 0, 1.0]); ang = math.asin(np.linalg.norm(ax))
+    M = trimesh.transformations.rotation_matrix(ang, ax / np.linalg.norm(ax)) if ang > 1e-9 else np.eye(4)
+    rim = (M[:3, :3] @ np.c_[u, v, glass(u, v)].T)[2]
+    print(f'   base: rim out of plane {rim.max() - rim.min():.2f} mm after levelling; concave underside -> support on build plate only')
+    return mf.transform(M[:3, :])
+
+
+# ================================================================ nose
+def nose():
+    s = Manifold.sphere(35.0, 128).scale((1, 1, 30.0 / 35.0))
+    return s.trim_by_plane((0, 0, 1), 0.0)
+
+
+# ================================================================ letters + templates
+BADGE = 82.0          # T badge, width = height
+LET_H = 74.0          # NA / AL: baseline to top of the letters
+LET_GAP = 10.0        # from the badge edge
+LET_T = 2.6           # letter thickness (thin enough to follow the trunk lid)
+FEL_CAP = 44.0        # "Feliz" height (font cap units)
+FEL_ROT = 12.0        # rising left to right
+TPL_T, TPL_FIT, TPL_M = 1.6, 0.5, 12.0
+FONT_NATAL = os.path.join(HERE, '..', 'fonts', 'berkshire-swash-400.ttf')
+FONT_FELIZ = os.path.join(HERE, '..', 'fonts', 'mountains-of-christmas-latin-700.ttf')
+
+
+def shapely_word(ttf, text):
+    from shapely.geometry import Polygon
+    cs, bb = text_contours(ttf, text)
+    g = None
+    for c in cs:
+        p = Polygon(c).buffer(0)
+        g = p if g is None else g.symmetric_difference(p)
+    return g, bb
+
+
+def cs_from_shapely(g):
+    polys = [g] if g.geom_type == 'Polygon' else list(g.geoms)
+    contours = []
+    for p in polys:
+        contours.append(list(p.exterior.coords)[:-1])
+        for h in p.interiors:
+            contours.append(list(h.coords)[:-1])
+    return CrossSection(contours, FillRule.EvenOdd)
+
+
+def layout():
+    """Letters in mm; origin: badge centre-bottom, x right (seen from behind), y up."""
+    from shapely import affinity
+    na, bb = shapely_word(FONT_NATAL, 'NA')
+    k = LET_H / bb[3]
+    na = affinity.scale(na, k, k, origin=(0, 0))
+    na = affinity.translate(na, -(BADGE / 2 + LET_GAP) - na.bounds[2], 0)
+    al, bb = shapely_word(FONT_NATAL, 'AL')
+    al = affinity.scale(al, k, k, origin=(0, 0))
+    al = affinity.translate(al, BADGE / 2 + LET_GAP - al.bounds[0], 0)
+    fz, bb = shapely_word(FONT_FELIZ, 'Feliz')
+    kf = FEL_CAP / (bb[3] - 0)
+    fz = affinity.scale(fz, kf, kf, origin=(0, 0))
+    fz = affinity.rotate(fz, FEL_ROT, origin='centroid')
+    # right edge 30 mm left of the badge edge, bottom 3 mm above the NA top (as in the render)
+    fz = affinity.translate(fz, -(BADGE / 2 + 30) - fz.bounds[2], LET_H + 3 - fz.bounds[1])
+    return na, al, fz
+
+
+def min_stroke_report(name, g):
+    from shapely.geometry import MultiPolygon
+    for w in (1.5, 2.0, 3.0):
+        e = g.buffer(-w / 2).buffer(w / 2)
+        lost = 1 - e.area / g.area
+        print(f'   {name}: strokes thinner than {w} mm: {lost * 100:4.1f}% of area')
+
+
+def letters_and_templates():
+    from shapely.geometry import box, Polygon
+    from shapely.ops import unary_union
+    na, al, fz = layout()
+    for nm, g in (('NA', na), ('AL', al), ('Feliz', fz)):
+        min_stroke_report(nm, g)
+    out = {}
+    # letters: separate pieces (N, A, ...), 0.1 mm smaller so touching swashes stay apart; print flat side (back) down
+    for nm, g in (('NA', na), ('AL', al), ('Feliz', fz)):
+        out['letters_' + nm] = cs_from_shapely(g.buffer(-0.1, join_style=2)).extrude(LET_T)
+    # template: plate with windows; the badge window is open towards the middle so each half
+    # registers on the badge on its own (top edge, outer bar end, bottom of the stem)
+    half = BADGE / 2 + TPL_FIT
+    for side, words in (('left', [na, fz]), ('right', [al])):
+        allw = unary_union(words)
+        x0, y0, x1, y1 = allw.bounds
+        if side == 'left':
+            plate = box(x0 - TPL_M, min(y0, -TPL_FIT) - TPL_M, 10.0, max(y1, BADGE) + TPL_M)
+            win = box(-half, -TPL_FIT, 10.1, BADGE + TPL_FIT)
+        else:
+            plate = box(-10.0, min(y0, -TPL_FIT) - TPL_M, x1 + TPL_M, max(y1, BADGE) + TPL_M)
+            win = box(-10.1, -TPL_FIT, half, BADGE + TPL_FIT)
+        holes = unary_union([w.buffer(TPL_FIT, join_style=2) for w in words] + [win])
+        tpl = plate.difference(holes)
+        # centre mark: notch at x = 0 on the top and bottom edges
+        for yy in (plate.bounds[3], plate.bounds[1]):
+            tpl = tpl.difference(Polygon([(-2.5, yy), (2.5, yy), (0, yy - 4 if yy > 0 else yy + 4)]))
+        out['template_' + side] = cs_from_shapely(tpl).extrude(TPL_T)
+    return out
+
+
+# ================================================================
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    only = set(sys.argv[1:])
+    want = lambda k: not only or k in only
+    if want('antler'):
+        ar = antler_right()
+        al = ar.mirror((0, 0, 1))
+        for nm, mf in (('antler_R', ar), ('antler_L', al)):
+            placed, e = fit_bed(mf)
+            save(placed, nm + '.stl')
+        # not for printing: right antler locked on its base, as on the car (base frame, glass ~ z=0)
+        L = frame_matrix(np.array([1.0, 0, 0]), N_A)
+        asm = trimesh.util.concatenate([to_tm(base_right()), to_tm(ar.transform(np.linalg.inv(L)[:3, :]).translate((0, 0, Z_TOP + .8)))])
+        asm.export(os.path.join(OUT, 'preview_assembly_R.stl'))
+    if want('base'):
+        br = print_pose_base(base_right())
+        save(on_bed(br), 'base_R.stl')
+        save(on_bed(br.mirror((0, 1, 0))), 'base_L.stl')
+    if want('nose'):
+        save(nose(), 'nose.stl')
+    if want('letters'):
+        for nm, mf in letters_and_templates().items():
+            save(on_bed(mf), nm + '.stl')
+
+
+if __name__ == '__main__':
+    main()

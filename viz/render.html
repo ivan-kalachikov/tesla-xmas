@@ -299,8 +299,25 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
       placeLine('FELIZ', fh, fh * .82, fh * .17, fh * .25, 0, +P.get('fy') || 1.098, 'center');
     } else if (LT === 'tag') {      // NA [T] AL крупно по низу значка, FELIZ мельче сверху слева над N
       const H = +P.get('nh') || .078, w = H * .82, st = H * .165, tr = H * .22, base = .966, yc = base + H / 2;
-      placeLine('NA', H, w, st, tr, -(tW + .014), yc, 'right'); placeLine('AL', H, w, st, tr, tW + .014, yc, 'left');
-      const nW = 2 * w + tr, fh = +P.get('fh') || .034;
+      let nW = 2 * w + tr;
+      if (P.get('nf')) {   // NA / AL шрифтом из feliz.json (ключи <nf>-NA, <nf>-AL); H — высота от базовой линии до верха букв
+        const FJ = await (await fetch('feliz.json')).json(), gap = +P.get('ng') || .014;
+        for (const [wd, sgn] of [['NA', -1], ['AL', 1]]) {
+          const F = FJ[P.get('nf') + '-' + wd], k = H / F.ymax, sp = new THREE.ShapePath();
+          for (const c of F.contours) { sp.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) sp.lineTo(q[0], q[1]); }
+          const geo = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: .006, bevelSegments: 2 });
+          geo.scale(k, k, 1);
+          const x0 = sgn < 0 ? -(tW + gap) - F.xmax * k : tW + gap - F.xmin * k;
+          geo.translate(x0, 0, 0); geo.computeBoundingBox();
+          const cx = (geo.boundingBox.min.x + geo.boundingBox.max.x) / 2, h = hitList(bodyMeshes, V3(cx, base + H / 2, 5), V3(0, 0, -1))[0];
+          const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+          geo.translate(-cx, -H / 2, 0);
+          const m = new THREE.Mesh(geo, letterMat); m.position.copy(h.point).addScaledVector(n, .002); m.lookAt(m.position.clone().add(n));
+          m.castShadow = true; scene.add(m);
+          if (sgn < 0) nW = (F.xmax - F.xmin) * k;
+        }
+      } else { placeLine('NA', H, w, st, tr, -(tW + .014), yc, 'right'); placeLine('AL', H, w, st, tr, tW + .014, yc, 'left'); }
+      const fh = +P.get('fh') || .034;
       if (!P.get('font')) placeLine('FELIZ', fh, fh * .82, fh * .17, fh * .24, -(tW + .014) - nW, base + H + .008 + fh / 2, 'left');
       else {   // «Feliz» рукописным шрифтом, по диагонали
         const F = (await (await fetch('feliz.json')).json())[P.get('font')];

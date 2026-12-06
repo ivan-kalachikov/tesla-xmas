@@ -4,7 +4,7 @@ const [ASSETS, OUT, ...jobs] = process.argv.slice(2);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 1600, height: 1000 } });
-  p.on('pageerror', e => console.log('ERR', e.message));
+  p.on('pageerror', e => console.log('ERR', e.stack || e.message));
   await p.route('http://local/**', r => {
     const f = r.request().url().slice(13).split('?')[0];
     r.fulfill({ path: f === 'render.html' ? path.join(__dirname, f) : path.join(ASSETS, f) });
