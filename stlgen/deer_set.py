@@ -273,10 +273,10 @@ def nose():
 
 # ================================================================ letters + templates
 BADGE = 82.0          # T badge, width = height
-LET_H = 74.0          # NA / AL: baseline to top of the letters
+LET_H = 66.0          # NA / AL: baseline to top of the letters = the T itself (82 mm badge minus the arc above it)
 LET_GAP = 10.0        # from the badge edge
 LET_T = 2.6           # letter thickness (thin enough to follow the trunk lid)
-FEL_CAP = 44.0        # "Feliz" height (font cap units)
+FEL_CAP = 40.0        # "Feliz" height (font cap units)
 FEL_ROT = 12.0        # rising left to right
 TPL_T, TPL_FIT, TPL_M = 1.6, 0.5, 12.0
 FONT_NATAL = os.path.join(HERE, '..', 'fonts', 'berkshire-swash-400.ttf')
