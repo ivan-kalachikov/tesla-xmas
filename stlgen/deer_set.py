@@ -1,4 +1,4 @@
-"""Deer set for Tesla Model 3: antlers on clear windscreen bases (bayonet + O-ring click),
+"""Deer set for Tesla Model 3, all printed (PETG/PLA): antlers on clear windscreen bases (bayonet + locking pin),
 red nose, and Feliz NA[T]AL letters with mounting templates.
 
     python3 deer_set.py            # writes ../stl/deer/*.stl
@@ -36,9 +36,10 @@ LUG_R, LUG_W, LUG_H0, LUG_H1 = 13.0, 6.0, -9.0, -5.0   # lugs: radius, width, fr
 SLOT_R, SLOT_W = 13.5, 6.8
 TWIST = 30.0                                  # degrees; right side locks clockwise seen from above
 LOCK_ANG = 90.0                               # lugs sit across the car (+/- y) when locked
-G0, G1, NOTCH = Z_TOP + LUG_H0 - 0.4, Z_TOP + LUG_H1 + 0.25, 0.6
-ORING_R0, ORING_R1, ORING_D = 12.2, 16.0, 2.2   # groove for O-ring 24 x 3 mm
-ROD_R, ROD_H0, ROD_H1 = 3.2, -PLUG_LEN - 1, 9.0   # 6 mm steel rod, 22 mm long
+G0, G1 = Z_TOP + LUG_H0 - 0.4, Z_TOP + LUG_H1 + 0.15
+# locking pin: printed, goes fore-aft through the pedestal and the plug once the antler is turned home
+PIN_Z = 13.0                                  # pin axis height in the base frame (plug: h = PIN_Z - Z_TOP)
+PIN_R, PIN_HOLE_R, PIN_FLAT = 2.0, 2.2, 1.6   # D-shaft r 2.0 with a flat 1.6 below the axis (prints flat)
 
 SEG = 96
 
@@ -49,7 +50,7 @@ def to_mf(tm):
 
 def to_tm(mf):
     m = mf.to_mesh()
-    return trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=True)
+    return trimesh.Trimesh(np.asarray(m.vert_properties)[:, :3], np.asarray(m.tri_verts), process=False)
 
 
 def frame_matrix(x, z):
@@ -104,16 +105,22 @@ def antler_right():
     pearls = []
     for i in range(26):   # bumpy coronet
         t = 2 * math.pi * i / 26 + rng.uniform(-.08, .08)
-        r, z, rad = rng.uniform(16.0, 16.8), rng.uniform(1.6, 4.4), rng.uniform(1.3, 2.0)
+        r, rad = rng.uniform(16.0, 16.8), rng.uniform(1.3, 2.0); z = rng.uniform(max(1.6, rad + .2), 4.4)   # stay above the burr bottom
         pearls.append(Manifold.sphere(rad, 20).translate((r * math.cos(t), r * math.sin(t), z)))
     burr = Manifold.batch_boolean([burr] + pearls, OpType_add())
     plug = revolve([(0, -PLUG_LEN), (PLUG_R - 1, -PLUG_LEN), (PLUG_R, -PLUG_LEN + 1), (PLUG_R, .5), (0, .5)])
     lugs = [box_at_angle(PLUG_R - .5, LUG_R, LUG_W, LUG_H0, LUG_H1, LOCK_ANG + k * 180) for k in (0, 1)]
     mount = Manifold.batch_boolean([burr, plug] + lugs, OpType_add())
-    rod = Manifold.cylinder(ROD_H1 - ROD_H0, ROD_R, ROD_R, 40).translate((0, 0, ROD_H0))
-    mount = mount.transform(L[:3, :])
-    rod = rod.transform(L[:3, :])
-    return (ant + mount) - rod
+    hole = x_hole(PIN_HOLE_R, PIN_Z - Z_TOP, 2 * PLUG_R + 4, teardrop=False)
+    return ant + (mount - hole).transform(L[:3, :])
+
+
+def x_hole(r, zc, length, teardrop=True):
+    """Hole along x through zc; teardrop (point up) prints without support."""
+    c = Manifold.cylinder(length, r, r, 48).rotate((0, 90, 0)).translate((-length / 2, 0, zc))
+    if teardrop:
+        c = Manifold.batch_hull([c, Manifold.cylinder(length, .01, .01, 8).rotate((0, 90, 0)).translate((-length / 2, 0, zc + r * 1.42))])
+    return c
 
 
 def OpType_add():
@@ -206,18 +213,17 @@ def base_right():
     zj = DROP_H - 3
     prof = [(0, zj)]
     for z in np.linspace(zj, Z_TOP - .8, 24):
-        prof.append((PED_R + 7.0 * math.exp(-max(z - DROP_H + .5, 0) / 2.6), z))
+        prof.append((ped_radius(z), z))
     prof += [(PED_R - .2, Z_TOP - .3), (PED_R - .8, Z_TOP), (0, Z_TOP)]
     ped = revolve(prof)
     body = drop + ped
     cut = [Manifold.cylinder(Z_TOP + 1 - (Z_TOP - PLUG_LEN - .8), BORE_R, BORE_R, SEG).translate((0, 0, Z_TOP - PLUG_LEN - .8))]
     entry = LOCK_ANG + TWIST
-    hw = math.degrees((SLOT_W / 2) / SLOT_R) + 1.5
+    hw = math.degrees(math.asin((SLOT_W / 2) / BORE_R)) + 1.0   # lug half-width as an angle at the bore, + play
     for k in (0, 180):
         cut.append(box_at_angle(BORE_R - .5, SLOT_R, SLOT_W, G0, Z_TOP + 1, entry + k))                     # entry slot
         cut.append(sector(BORE_R - .5, SLOT_R, LOCK_ANG + k - hw, entry + k + hw).extrude(G1 - G0).translate((0, 0, G0)))  # twist groove
-        cut.append(sector(BORE_R - .5, SLOT_R, LOCK_ANG + k - hw, LOCK_ANG + k + hw).extrude(NOTCH + .01).translate((0, 0, G1 - .005)))  # click notch
-    cut.append(sector(ORING_R0, ORING_R1, 0, 360, 120).extrude(ORING_D + 1).translate((0, 0, Z_TOP - ORING_D)))
+    cut.append(x_hole(PIN_HOLE_R, PIN_Z, 2 * PED_R + 30))      # locking pin, fore-aft
     from manifold3d import OpType
     return body - Manifold.batch_boolean(cut, OpType.Add)
 
@@ -233,6 +239,30 @@ def print_pose_base(mf):
     rim = (M[:3, :3] @ np.c_[u, v, glass(u, v)].T)[2]
     print(f'   base: rim out of plane {rim.max() - rim.min():.2f} mm after levelling; concave underside -> support on build plate only')
     return mf.transform(M[:3, :])
+
+
+def ped_radius(z):
+    return PED_R + 7.0 * math.exp(-max(z - DROP_H + .5, 0) / 2.6)
+
+
+def pin():
+    """Locking pin, printed flat on its D-flat: pull ring at the rear, split snap end with barbs at the front.
+    Built in the base frame (axis along x at z = 0); returned resting on the bed."""
+    from manifold3d import OpType
+    half = ped_radius(PIN_Z)                  # pedestal half-width at the pin
+    x0 = -(ped_radius(PIN_Z - PIN_FLAT) + .3)      # head and barbs clear the flare of the pedestal
+    x1 = -x0 + 4.0
+    h = PIN_R + PIN_FLAT
+    shaft = Manifold.cylinder(x1 - x0, PIN_R, PIN_R, 48).rotate((0, 90, 0)).translate((x0, 0, 0))
+    shaft = shaft ^ Manifold.cube((x1 - x0 + 2, 10, h)).translate((x0 - 1, -5, -PIN_FLAT))
+    shaft = shaft - Manifold.cube((13.0, 1.2, 10)).translate((x1 - 12.0, -.6, -5))     # split end
+    barbs = []
+    for sg in (1, -1):   # lead-in ramp to the tip, square catch 0.3 mm outside the pedestal
+        b = CrossSection([[(-x0, 0), (x1 - .3, 0), (-x0, .7)]]).extrude(h).translate((0, PIN_R - .05, -PIN_FLAT))
+        barbs.append(b if sg > 0 else b.mirror((0, 1, 0)))
+    head = Manifold.cube((3.0, 12.0, h)).translate((x0 - 3.0, -6.0, -PIN_FLAT))
+    ring = (Manifold.cylinder(h, 6.0, 6.0, 48) - Manifold.cylinder(h, 3.5, 3.5, 48)).translate((x0 - 8.5, 0, -PIN_FLAT))
+    return Manifold.batch_boolean([shaft, head, ring] + barbs, OpType.Add)
 
 
 # ================================================================ nose
@@ -344,12 +374,15 @@ def main():
             save(placed, nm + '.stl')
         # not for printing: right antler locked on its base, as on the car (base frame, glass ~ z=0)
         L = frame_matrix(np.array([1.0, 0, 0]), N_A)
-        asm = trimesh.util.concatenate([to_tm(base_right()), to_tm(ar.transform(np.linalg.inv(L)[:3, :]).translate((0, 0, Z_TOP + .8)))])
+        asm = trimesh.util.concatenate([to_tm(base_right()), to_tm(ar.transform(np.linalg.inv(L)[:3, :]).translate((0, 0, Z_TOP))),
+                                        to_tm(pin().translate((0, 0, PIN_Z)))])
         asm.export(os.path.join(OUT, 'preview_assembly_R.stl'))
     if want('base'):
         br = print_pose_base(base_right())
         save(on_bed(br), 'base_R.stl')
         save(on_bed(br.mirror((0, 1, 0))), 'base_L.stl')
+    if want('pin'):
+        save(pin().translate((0, 0, PIN_FLAT)), 'pin.stl')
     if want('nose'):
         save(nose(), 'nose.stl')
     if want('letters'):
