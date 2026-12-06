@@ -273,7 +273,7 @@ def nose():
 
 # ================================================================ letters + templates
 BADGE = 82.0          # T badge, width = height
-LET_H = 66.0          # NA / AL: baseline to top of the letters = the T itself (82 mm badge minus the arc above it)
+LET_H = 68.0          # NA / AL height: a bit under the T (T = 74 mm tall in the 82 mm badge, bar ends ~68-70, arc 69-82)
 LET_GAP = 10.0        # from the badge edge
 LET_T = 2.6           # letter thickness (thin enough to follow the trunk lid)
 FEL_CAP = 40.0        # "Feliz" height (font cap units)
