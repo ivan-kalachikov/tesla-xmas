@@ -324,6 +324,29 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
       placeLine('FELIZ NA', H, w, st, tr, -(tW + .016), tC, 'right'); placeLine('AL', H, w, st, tr, tW + .016, tC, 'left');
     }
   }
+  // ---------- хвостик: пушистый пучок на кромке спойлера крышки багажника, по центру ----------
+  let tailPt = null;
+  if (P.get('tail')) {
+    for (let z = 2.75; z > 2.2 && !tailPt; z -= .003) { const h = hitList(bodyMeshes, V3(0, 3, z), V3(0, -1, 0))[0]; if (h && h.point.y > 1.0) tailPt = h.point.clone(); }
+    tailPt.z -= +P.get('tz') || .018;
+    const th = hitList(bodyMeshes, V3(0, 3, tailPt.z), V3(0, -1, 0))[0]; tailPt = th.point.clone();
+    const tm = amat(P.get('tc') || 'white', 'smooth'), L = +P.get('tl') || .12, g = new THREE.Group();
+    // поднятый «флажок» белохвостого оленя: плоская широкая капля, белая сторона назад, пушистая кромка
+    const tg = new THREE.Group(), n = 24, bp = [], br = [];
+    const prof = t => .012 + .036 * Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.05) * .92), 1.2) * (1 - .25 * t);
+    for (let i = 0; i <= n; i++) { const t = i / n; bp.push(V3(0, L * t, -.03 * t * t)); br.push(prof(t)); }
+    { const geo = sweep3(bp, br, 32, .32, .012); geo.computeVertexNormals(); const me = new THREE.Mesh(geo, tm); me.castShadow = true; tg.add(me); }
+    const puff = (x, y, z, r) => { const sp = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), tm); sp.scale.set(1, 1.25, .55); sp.position.set(x, y, z); sp.castShadow = true; tg.add(sp); };
+    for (let i = 3; i <= n; i++) { const t = i / n, r = br[i], p = bp[i];
+      for (const sg of [-1, 1]) puff(sg * r * .9, p.y - .004, p.z, .008 + .006 * t); }
+    for (const dx of [-.02, -.007, .007, .02]) puff(dx, L + .006 - Math.abs(dx) * .4, -.03, .011);
+    // серая «спинка» с передней стороны: вторая деталь серым PETG
+    { const gb = bp.slice(2).map(p => p.clone().add(V3(0, 0, -.006))), gr = br.slice(2).map(r => r * .55);
+      const geo = sweep3(gb, gr, 24, .3, .008); geo.computeVertexNormals(); const me = new THREE.Mesh(geo, amat('gray', 'smooth')); tg.add(me); }
+    puff(0, .006, 0, .015);
+    tg.rotation.x = (+P.get('ta') || 18) * Math.PI / 180; g.add(tg);
+    g.position.copy(tailPt).add(V3(0, .012, 0)); scene.add(g);
+  }
   window.ANCH = { L: anchor[-1], R: anchor[1], nose: nose.position.clone() };
 
   const v = P.get('view') || 'hero', A = anchor[-1], N = nose.position;
@@ -340,6 +363,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     back: [V3(.0, 1.25, 5.6), V3(0, .9, 2.4)],
     back34: [V3(-2.6, 1.5, 5.4), V3(0, .92, 2.2)],
     backc: [V3(0, 1.1, 4.3), V3(0, .97, 2.4)],
+    tailc: [V3(-.75, 1.42, 3.4), V3(0, 1.12, 2.5)],
     mirror: [V3(A.x - .85, A.y + .22, A.z - .7), V3(A.x, A.y + .05, A.z + .02)],
     wsc: [V3(A.x - 1.1, A.y + .35, A.z - 1.1), V3(A.x + .1, A.y + .05, A.z)],
     frontc: [V3(0, 1.85, -3.9), V3(0, 1.55, -.45)],
