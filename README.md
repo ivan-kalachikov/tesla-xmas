@@ -1,24 +1,24 @@
-# Рога Рудольфа на Tesla Model 3
+# Rudolph antlers for a Tesla Model 3
 
-Рождественский декор для Model 3 (2023, до рестайлинга), всё печатается из PETG:
+Christmas decor for a Model 3 (2023, pre-Highland). Everything is printed in PETG:
 
-- **Рога** благородного оленя на прозрачных базах-«каплях» в верхних углах лобового стекла.
-  Рог вставляется в пенёк байонетом, поворачивается на 30° и запирается печатной шпилькой.
-- **Красный нос** Ø70 мм на переднем бампере.
-- **Feliz NA[T]AL** сзади: значок T на крышке багажника становится буквой в слове NATAL. К буквам есть два трафарета.
+- **Antlers**: red deer antlers on clear "drop" bases in the top corners of the windscreen.
+  Each antler goes into its pedestal like a bayonet, turns 30° and is locked with a printed pin.
+- **Red nose**: Ø70 mm dome on the front bumper.
+- **Feliz NA[T]AL** on the boot lid: the T badge becomes the T in NATAL. Two templates help place the letters.
 
-Страница с рендерами, сборкой и расчётом ветра: `viz/index.html`.
+Page with renders, assembly and wind estimate: `viz/index.html`.
 
-| Папка | Что там |
+| Folder | Contents |
 |---|---|
-| `stl/` | готовые STL и инструкция по печати (`stl/README.md`) |
-| `stlgen/` | генератор всех STL: `python3 stlgen/deer_set.py` (нужны numpy, trimesh, manifold3d, shapely, fonttools) |
-| `viz/` | страница, рендеры и рендер-скрипт: `node viz/render_shots.js <папка с three.min.js, GLTFLoader.js, model.glb> <выход> backc hero2 …` |
-| `fonts/` | шрифты надписи (SIL OFL) |
+| `stl/` | ready-to-print STLs and print settings (`stl/README.md`) |
+| `stlgen/` | generator for all STLs: `python3 stlgen/deer_set.py` (needs numpy, trimesh, manifold3d, shapely, fonttools) |
+| `viz/` | page, renders and render script: `node viz/render_shots.js <folder with three.min.js, GLTFLoader.js, model.glb> <out> backc hero2 …` |
+| `fonts/` | lettering fonts (SIL OFL) |
 
-Из непечатного нужен только скотч: VHB 4910 (прозрачный, 1 мм) под базы рогов, VHB 5952 под нос и буквы.
+The only non-printed item is tape: 3M VHB 4910 (clear, 1 mm) under the antler bases, VHB 5952 under the nose and letters.
 
-Атрибуция: рога — «Antlers» by Gjuroo, CC BY 4.0
-(https://sketchfab.com/3d-models/antlers-1c0583cade2a4ccdaf45a17f80503bac), повёрнуты, обрезаны,
-добавлены корона, штырь байонета и отверстие под шпильку. Машина на рендерах — «Tesla 2018 Model 3»
-by Ameer Studio, CC BY 4.0 (в репозиторий не входит). Шрифты Berkshire Swash и Mountains of Christmas — SIL OFL.
+Credits: antlers are "Antlers" by Gjuroo, CC BY 4.0
+(https://sketchfab.com/3d-models/antlers-1c0583cade2a4ccdaf45a17f80503bac), rotated and cut, with a burr,
+bayonet plug and pin hole added. The car in the renders is "Tesla 2018 Model 3" by Ameer Studio, CC BY 4.0
+(not included). Fonts Berkshire Swash and Mountains of Christmas: SIL Open Font License.
