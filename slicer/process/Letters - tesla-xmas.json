@@ -22,5 +22,6 @@
     "enable_support": "0",
     "brim_type": "no_brim",
     "ironing_type": "top",
+    "elefant_foot_compensation": "0.15",
     "outer_wall_speed": "80"
 }

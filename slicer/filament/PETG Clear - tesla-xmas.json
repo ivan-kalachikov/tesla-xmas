@@ -12,7 +12,7 @@
         "PETG Clear - tesla-xmas"
     ],
     "nozzle_temperature": [
-        "250"
+        "255"
     ],
     "nozzle_temperature_initial_layer": [
         "250"
@@ -30,10 +30,10 @@
         "75"
     ],
     "fan_min_speed": [
-        "10"
+        "0"
     ],
     "fan_max_speed": [
-        "30"
+        "20"
     ],
     "overhang_fan_speed": [
         "60"
@@ -43,9 +43,6 @@
     ],
     "slow_down_layer_time": [
         "6"
-    ],
-    "filament_flow_ratio": [
-        "1.0"
     ],
     "filament_max_volumetric_speed": [
         "6"

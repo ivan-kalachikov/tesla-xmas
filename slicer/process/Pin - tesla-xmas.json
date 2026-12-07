@@ -20,6 +20,7 @@
     "brim_type": "outer_only",
     "brim_width": "3",
     "brim_object_gap": "0.1",
+    "elefant_foot_compensation": "0.1",
     "outer_wall_speed": "60",
     "inner_wall_speed": "80"
 }

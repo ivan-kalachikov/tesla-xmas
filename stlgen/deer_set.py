@@ -135,6 +135,9 @@ def OpType_add():
 ANTLER_UP = np.array([0.4072, 0.9089, 0.0897])    # antler frame (x fwd, y up, z out); plug axis 7 deg off vertical
 
 
+FOOT_CUT = 1.5
+
+
 def plug_down(mf, up, bed=252.0):
     """Turn `up` to +Z (plug end on the bed), then spin about Z until the footprint fits the bed."""
     u = up / np.linalg.norm(up)
@@ -151,7 +154,9 @@ def plug_down(mf, up, bed=252.0):
     _, Rm, e = best
     assert e.max() <= bed, ('antler does not fit the bed', e)
     M = np.eye(4); M[:3, :3] = Rm
-    return on_bed(mf.transform(M[:3, :])), e
+    # The tilted plug end only touches the bed on an edge: cut 1.5 mm off its low side, a flat foot of ~220 mm2
+    # for the brim to hold. The cut stays >1 mm below the lugs and the pin hole (2.6 / 2.8 mm up on that side).
+    return on_bed(on_bed(mf.transform(M[:3, :])).trim_by_plane((0, 0, 1), FOOT_CUT)), e
 
 
 # ================================================================ base (drop + pedestal + bayonet)
