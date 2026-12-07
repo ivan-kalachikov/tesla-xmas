@@ -128,32 +128,28 @@ def OpType_add():
     return OpType.Add
 
 
-def fit_bed(mf, size=250.0, tries=4000, seed=3):
-    """Find a rotation that fits the part into a size^3 cube (the antler only fits diagonally)."""
-    tm = to_tm(mf)
-    hull = tm.convex_hull.vertices
-    rng = np.random.default_rng(seed)
+# Print pose of the right antler, found by a support-volume search over ~6000 "up" directions
+# (ray-cast overhang shadows): standing on the end of the plug needs ~190 cm3 of support,
+# about 44 % less than the best "smallest cube" pose. A fully vertical plug needs a 276 mm
+# cube, so the plug leans 7 deg: the smallest lean that still fits a 250 mm box.
+ANTLER_UP = np.array([0.4072, 0.9089, 0.0897])    # antler frame (x fwd, y up, z out); plug axis 7 deg off vertical
+
+
+def plug_down(mf, up, bed=252.0):
+    """Turn `up` to +Z (plug end on the bed), then spin about Z until the footprint fits the bed."""
+    u = up / np.linalg.norm(up)
+    a = np.cross(u, [0, 0, 1.0]); s = np.linalg.norm(a); c = u[2]
+    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
+    R0 = np.eye(3) + K + K @ K * ((1 - c) / s ** 2)
+    hull = to_tm(mf).convex_hull.vertices @ R0.T
     best = None
-    for _ in range(tries):
-        q = rng.normal(size=4); q /= np.linalg.norm(q)
-        Rm = trimesh.transformations.quaternion_matrix(q)[:3, :3]
-        p = hull @ Rm.T
-        e = p.max(0) - p.min(0)
-        score = e.max()
-        if best is None or score < best[0]:
-            best = (score, Rm, e)
-    score, Rm, e = best
-    # local refinement
-    for step in (.05, .02, .01, .005):
-        improved = True
-        while improved:
-            improved = False
-            for ax in np.eye(3):
-                for sgn in (-1, 1):
-                    Rt = trimesh.transformations.rotation_matrix(sgn * step, ax)[:3, :3] @ Rm
-                    p = hull @ Rt.T; e2 = p.max(0) - p.min(0)
-                    if e2.max() < score - 1e-6:
-                        score, Rm, e, improved = e2.max(), Rt, e2, True
+    for deg in np.arange(0, 180, 0.5):
+        t = math.radians(deg); Rz = np.array([[math.cos(t), -math.sin(t), 0], [math.sin(t), math.cos(t), 0], [0, 0, 1]])
+        p = hull @ Rz.T; e = p.max(0) - p.min(0)
+        if best is None or max(e[0], e[1]) < best[0]:
+            best = (max(e[0], e[1]), Rz @ R0, e)
+    _, Rm, e = best
+    assert e.max() <= bed, ('antler does not fit the bed', e)
     M = np.eye(4); M[:3, :3] = Rm
     return on_bed(mf.transform(M[:3, :])), e
 
@@ -369,8 +365,9 @@ def main():
     if want('antler'):
         ar = antler_right()
         al = ar.mirror((0, 0, 1))
-        for nm, mf in (('antler_R', ar), ('antler_L', al)):
-            placed, e = fit_bed(mf)
+        for nm, mf, up in (('antler_R', ar, ANTLER_UP), ('antler_L', al, ANTLER_UP * (1, 1, -1))):
+            placed, e = plug_down(mf, up)
+            print(nm, 'print box', np.round(e, 1))
             save(placed, nm + '.stl')
         # not for printing: right antler locked on its base, as on the car (base frame, glass ~ z=0)
         L = frame_matrix(np.array([1.0, 0, 0]), N_A)

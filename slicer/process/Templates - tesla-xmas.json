@@ -1,0 +1,21 @@
+{
+    "type": "process",
+    "name": "Templates - tesla-xmas",
+    "inherits": "0.20mm Standard @Elegoo CC 0.4 nozzle",
+    "from": "User",
+    "instantiation": "true",
+    "version": "2.3.0.0",
+    "compatible_printers": [
+        "Elegoo Centauri Carbon 0.4 nozzle"
+    ],
+    "print_settings_id": "Templates - tesla-xmas",
+    "enable_prime_tower": "0",
+    "wall_generator": "arachne",
+    "seam_position": "back",
+    "layer_height": "0.2",
+    "wall_loops": "2",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "enable_support": "0",
+    "brim_type": "no_brim"
+}

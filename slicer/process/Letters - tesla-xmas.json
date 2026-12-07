@@ -1,0 +1,26 @@
+{
+    "type": "process",
+    "name": "Letters - tesla-xmas",
+    "inherits": "0.16mm Optimal @Elegoo CC 0.4 nozzle",
+    "from": "User",
+    "instantiation": "true",
+    "version": "2.3.0.0",
+    "compatible_printers": [
+        "Elegoo Centauri Carbon 0.4 nozzle"
+    ],
+    "print_settings_id": "Letters - tesla-xmas",
+    "enable_prime_tower": "0",
+    "wall_generator": "arachne",
+    "seam_position": "back",
+    "layer_height": "0.16",
+    "wall_loops": "3",
+    "top_shell_layers": "5",
+    "bottom_shell_layers": "4",
+    "sparse_infill_density": "100%",
+    "sparse_infill_pattern": "zig-zag",
+    "top_surface_pattern": "monotonicline",
+    "enable_support": "0",
+    "brim_type": "no_brim",
+    "ironing_type": "top",
+    "outer_wall_speed": "80"
+}
