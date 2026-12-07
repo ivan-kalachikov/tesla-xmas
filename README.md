@@ -4,7 +4,7 @@ Christmas decor for a Model 3 (2023, pre-Highland). Everything is printed: white
 
 - **Antlers**: red deer antlers on clear "drop" bases in the top corners of the windscreen.
   Each antler goes into its pedestal like a bayonet, turns 30° and is locked with a printed pin.
-- **Red nose**: Ø70 mm dome on the front bumper.
+- **Red nose**: Ø70 mm ball (64 % of it, 45 mm out) on the front bumper.
 - **Feliz NA[T]AL** on the boot lid: the T badge becomes the T in NATAL. Two templates help place the letters.
 
 Page with renders, assembly and wind estimate: `viz/index.html`.

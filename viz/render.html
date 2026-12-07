@@ -98,7 +98,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     const c = aeroCover(.285); c.position.set(s * 1.062, .373, z); c.rotation.y = s * Math.PI / 2; scene.add(c);
   }
 
-  // placeholder number plate and the nose (dome 70 x 30 mm between the badge and the plate)
+  // placeholder number plate and the nose (dia 70 ball, 45 mm out, between the badge and the plate)
   const cv = document.createElement('canvas'); cv.width = 520; cv.height = 112; const x = cv.getContext('2d');
   x.fillStyle = '#f2f2ee'; x.fillRect(0, 0, 520, 112); x.fillStyle = '#1f3fa8'; x.fillRect(0, 0, 46, 112); x.fillStyle = '#f2c200'; x.fillRect(474, 0, 46, 112);
   x.fillStyle = '#fff'; x.font = '700 22px sans-serif'; x.fillText('P', 14, 98); x.fillStyle = '#111'; x.font = '700 80px sans-serif'; x.textAlign = 'center'; x.fillText('NATAL', 260, 86);
@@ -107,9 +107,9 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
   const plate = new THREE.Mesh(new THREE.BoxGeometry(.52, .112, .006), [dark, dark, dark, dark, new THREE.MeshStandardMaterial({ map: tex, roughness: .45 }), dark]);
   plate.rotation.y = Math.PI; plate.position.set(0, .39, ph.point.z - .006); plate.castShadow = true; scene.add(plate);
   const nh = hitList(bodyMeshes, V3(0, .61, -5), V3(0, 0, 1))[0];
-  const ng = new THREE.SphereGeometry(.035, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2); ng.rotateX(-Math.PI / 2);
+  const ng = new THREE.SphereGeometry(.035, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2 + Math.asin(10 / 35)); ng.rotateX(-Math.PI / 2);   // 64 % of a dia 70 ball
   const nose = new THREE.Mesh(ng, new THREE.MeshPhysicalMaterial({ color: 0xd3202e, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 }));
-  nose.position.copy(nh.point).add(V3(0, 0, .004)); nose.castShadow = true; scene.add(nose);
+  nose.position.copy(nh.point).add(V3(0, 0, .004 - .010)); nose.castShadow = true; scene.add(nose);   // centre 10 mm in front of the flat base
 
   // antlers: clear drop on the glass, pedestal, burr, antler (right one from the model, left mirrored)
   const anchor = {}, clear = amat('clear'), white = amat('white');

@@ -313,9 +313,13 @@ def pin(squeeze=0.0):
 
 
 # ================================================================ nose
+NOSE_R, NOSE_CUT = 35.0, 10.0   # ball dia 70, cut 10 mm below the centre: 64 % of the ball, 45 mm tall, base dia 67
+# (the side at the base leans in only 17 deg from vertical: prints without support)
+
+
 def nose():
-    s = Manifold.sphere(35.0, 128).scale((1, 1, 30.0 / 35.0))
-    return s.trim_by_plane((0, 0, 1), 0.0)
+    s = Manifold.sphere(NOSE_R, 160)
+    return s.trim_by_plane((0, 0, 1), -NOSE_CUT).translate((0, 0, NOSE_CUT))
 
 
 # ================================================================ letters + templates
