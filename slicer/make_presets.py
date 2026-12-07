@@ -15,8 +15,10 @@ common = {"enable_prime_tower": "0", "wall_generator": "arachne", "seam_position
 PROCESS = {
     # antler: stands on the end of its plug; organic tree supports, also on the part (under the burr)
     "Antler": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
-        "layer_height": "0.2", "wall_loops": "6", "top_shell_layers": "6", "bottom_shell_layers": "6",
-        "sparse_infill_density": "100%", "sparse_infill_pattern": "gyroid",   # solid plug: it carries the wind load
+        # 8 walls (3.6 mm): every branch thinner than ~7 mm is solid anyway, the plug (dia 20) keeps ~85 % of the
+        # bending strength of a solid one; only ~27 % of the volume is left for the 25 % gyroid core
+        "layer_height": "0.2", "wall_loops": "8", "top_shell_layers": "6", "bottom_shell_layers": "6",
+        "sparse_infill_density": "25%", "sparse_infill_pattern": "gyroid",
         "enable_support": "1", "support_type": "tree(auto)", "support_style": "default",
         "support_on_build_plate_only": "0", "support_threshold_angle": "40",
         "support_top_z_distance": "0.2", "support_bottom_z_distance": "0.2", "support_object_xy_distance": "0.4",

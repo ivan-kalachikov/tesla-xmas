@@ -25,7 +25,7 @@ glue stick as a release layer, PETG can bond too well to it.
 
 | Part | Preset | Parent | Layer | Walls | Infill | Supports | Brim |
 |---|---|---|---|---|---|---|---|
-| `antler_R/L` | Antler | 0.20mm Standard @Elegoo CC 0.4 nozzle | 0.20 | 6 | 100 % gyroid | tree, everywhere, 40° | 10 mm |
+| `antler_R/L` | Antler | 0.20mm Standard @Elegoo CC 0.4 nozzle | 0.20 | 8 | 25 % gyroid | tree, everywhere, 40° | 10 mm |
 | `base_R/L` | Base (clear) | 0.20mm Standard @Elegoo CC 0.4 nozzle | 0.20 | 3 | 100 % monotonic | normal snug, build plate only, 30°, 3 dense interface layers | — |
 | `letters_*` | Letters | 0.16mm Optimal @Elegoo CC 0.4 nozzle | 0.16 | 3 | 100 % | none | — (ironing on top) |
 | `pin` | Pin | 0.12mm Fine @Elegoo CC 0.4 nozzle | 0.12 | 4 | 100 % | none | 3 mm |
@@ -40,7 +40,8 @@ Notes:
   This needs the least support of ~6000 poses tried (about 190 cm³ against 340 cm³ for the old diagonal pose)
   and keeps the plug almost upright. The plug end touches the bed only on one edge, so the brim and the support
   under the rest of the end face hold it: do not turn the brim off. Do not let the slicer re-orient the part.
-  Each antler: roughly 160 g, a long print; slicer estimate is the reference.
+  8 walls instead of 100 % infill: every branch thinner than ~7 mm comes out solid anyway, and the Ø20 plug keeps
+  about 85 % of the bending strength of a solid one (still 2–3× the worst gust estimate); about 30 g less per antler.
 - **Base.** The underside is concave (it follows the windscreen, up to 0.8 mm deep), the rim sits on the bed and
   the support only fills the shallow middle. Snug supports with a dense interface leave a smooth underside.
 - **Letters.** Flat side down. Each letter is a separate body in one file; it loads as one object, that is fine.
