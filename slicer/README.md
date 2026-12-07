@@ -1,6 +1,6 @@
 # Slicer presets
 
-User presets for **ElegooSlicer** (also loads in OrcaSlicer 2.3+) and the **Elegoo Centauri Carbon, 0.4 nozzle**.
+User presets for **OrcaSlicer** (2.3+; ElegooSlicer, an Orca fork, should load them too) and the **Elegoo Centauri Carbon, 0.4 nozzle**.
 Each one only overrides its parent system preset, so it picks up the printer's own speeds, cooling and limits.
 They are written by `make_presets.py` and were not tested in a slicer here: after importing, check that each
 one shows its parent and that the values below are there.

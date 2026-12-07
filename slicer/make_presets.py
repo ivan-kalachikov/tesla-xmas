@@ -1,4 +1,4 @@
-"""Write ElegooSlicer / OrcaSlicer user presets for the tesla-xmas parts.
+"""Write OrcaSlicer user presets for the tesla-xmas parts.
 
 python3 make_presets.py  ->  process/*.json, filament/*.json
 Each preset only overrides its parent system preset (for the Elegoo Centauri Carbon, 0.4 nozzle).

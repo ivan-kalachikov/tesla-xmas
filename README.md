@@ -12,7 +12,7 @@ Page with renders, assembly and wind estimate: `viz/index.html`.
 | Folder | Contents |
 |---|---|
 | `stl/` | ready-to-print STLs and print settings (`stl/README.md`) |
-| `slicer/` | ElegooSlicer / OrcaSlicer process and filament presets for the Centauri Carbon (`slicer/README.md`) |
+| `slicer/` | OrcaSlicer process and filament presets for the Centauri Carbon (`slicer/README.md`) |
 | `stlgen/` | generator for all STLs: `python3 stlgen/deer_set.py` (needs numpy, trimesh, manifold3d, shapely, fonttools) |
 | `viz/` | page, renders and render script: `node viz/render_shots.js <folder with three.min.js, GLTFLoader.js, model.glb> <out> backc hero2 …` |
 | `fonts/` | lettering fonts (SIL OFL) |
