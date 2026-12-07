@@ -13,8 +13,8 @@ TAG = " - tesla-xmas"
 common = {"enable_prime_tower": "0", "wall_generator": "arachne", "seam_position": "back"}
 
 PROCESS = {
-    # Antler: stands on a flat foot cut on the end of its plug, 250 mm tall. The layers run across the plug,
-    # so layer bonding is what holds it on the car: hot filament, little fan, moderate speed.
+    # Antler (white PLA): stands on a flat foot cut on the end of its plug, 250 mm tall. The layers run across
+    # the plug, so layer bonding is what holds it on the car: moderate wall speed, filament a bit hotter.
     # 8 walls (3.6 mm): every branch thinner than ~7 mm is solid anyway, the dia 20 plug keeps ~85 % of the
     # bending strength of a solid one; only ~27 % of the volume is left for the gyroid core.
     "Antler": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
@@ -22,10 +22,10 @@ PROCESS = {
         "sparse_infill_density": "25%", "sparse_infill_pattern": "gyroid",
         "enable_support": "1", "support_type": "tree(auto)", "support_style": "default",
         "support_on_build_plate_only": "0", "support_threshold_angle": "40",
-        "support_top_z_distance": "0.25", "support_bottom_z_distance": "0.25", "support_object_xy_distance": "0.5",
+        "support_top_z_distance": "0.2", "support_bottom_z_distance": "0.2", "support_object_xy_distance": "0.4",
         "support_interface_top_layers": "2", "support_interface_bottom_layers": "0",
         "brim_type": "outer_only", "brim_width": "10", "brim_object_gap": "0",
-        "outer_wall_speed": "80", "inner_wall_speed": "120", "sparse_infill_speed": "150",
+        "outer_wall_speed": "100", "inner_wall_speed": "150",
     }),
     # Base: solid, slow and hot for the clearest result; supports only under the concave underside,
     # a dense interface keeps that face smooth.
@@ -64,13 +64,13 @@ PROCESS = {
 
 # Flow ratio and pressure advance are left to the parent presets: calibrate them for your spool.
 FILAMENT = {
-    "PETG White": ("Elegoo PETG @ECC", {
-        "nozzle_temperature": ["250"], "nozzle_temperature_initial_layer": ["245"],
-        "hot_plate_temp": ["75"], "hot_plate_temp_initial_layer": ["75"],
-        "textured_plate_temp": ["75"], "textured_plate_temp_initial_layer": ["75"],
-        "fan_min_speed": ["15"], "fan_max_speed": ["40"], "overhang_fan_speed": ["80"],
-        "close_fan_the_first_x_layers": ["3"], "slow_down_layer_time": ["8"],
-        "filament_max_volumetric_speed": ["11"],
+    # Elegoo PLA 1.75 (white): stock Elegoo profile, a little hotter for layer bonding (the antler's layers
+    # run across its plug). Print PLA with the lid open / door ajar on the Centauri Carbon: a closed chamber
+    # over a long print softens PLA and causes heat creep.
+    "PLA White": ("Elegoo PLA @ECC", {
+        "nozzle_temperature": ["220"], "nozzle_temperature_initial_layer": ["220"],
+        "hot_plate_temp": ["60"], "hot_plate_temp_initial_layer": ["60"],
+        "textured_plate_temp": ["60"], "textured_plate_temp_initial_layer": ["60"],
     }),
     # clear: hotter, slower, little fan -> lines fuse with fewer air gaps, more see-through
     "PETG Clear": ("Elegoo PETG Translucent @ECC", {

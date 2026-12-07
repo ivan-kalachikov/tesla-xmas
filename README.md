@@ -1,6 +1,6 @@
 # Rudolph antlers for a Tesla Model 3
 
-Christmas decor for a Model 3 (2023, pre-Highland). Everything is printed in PETG:
+Christmas decor for a Model 3 (2023, pre-Highland). Everything is printed: white parts in PLA, clear parts and the locking pin in PETG:
 
 - **Antlers**: red deer antlers on clear "drop" bases in the top corners of the windscreen.
   Each antler goes into its pedestal like a bayonet, turns 30° and is locked with a printed pin.

@@ -5,11 +5,11 @@ Slicer and filament presets for each part: `../slicer`.
 
 | File | Qty | Printing |
 |---|---|---|
-| `antler_R.stl`, `antler_L.stl` | 1 each | white PETG, as placed in the file: standing on a flat foot on the plug end, leaning 7° (249 × 249 × 249 mm); tree supports, brim, 8 walls + 25% gyroid |
+| `antler_R.stl`, `antler_L.stl` | 1 each | white PLA, as placed in the file: standing on a flat foot on the plug end, leaning 7° (249 × 249 × 249 mm); tree supports, brim, 8 walls + 25% gyroid |
 | `base_R.stl`, `base_L.stl` | 1 each | clear PETG, 100% infill; the underside is concave to match the glass (up to 0.8 mm, see `base_underside.png`): supports from the build plate only, with interface |
-| `pin.stl` | 3 | locking pin, PETG, flat side down (one spare) |
+| `pin.stl` | 3 | locking pin, clear PETG (the snap arms need to flex; PLA can crack), flat side down (one spare) |
 | `nose.stl` | 1 | Ø70×30, flat side down |
-| `letters_NA.stl`, `letters_AL.stl`, `letters_Feliz.stl` | 1 | white PETG, 2.6 mm, each letter a separate part, flat side down |
+| `letters_NA.stl`, `letters_AL.stl`, `letters_Feliz.stl` | 1 | white PLA, 2.6 mm, each letter a separate part, flat side down |
 | `template_left.stl`, `template_right.stl` | 1 each | any plastic, 1.6 mm |
 | `preview_assembly_R.stl` | — | do not print: right antler on its base, as mounted |
 

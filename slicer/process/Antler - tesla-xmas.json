@@ -23,15 +23,14 @@
     "support_style": "default",
     "support_on_build_plate_only": "0",
     "support_threshold_angle": "40",
-    "support_top_z_distance": "0.25",
-    "support_bottom_z_distance": "0.25",
-    "support_object_xy_distance": "0.5",
+    "support_top_z_distance": "0.2",
+    "support_bottom_z_distance": "0.2",
+    "support_object_xy_distance": "0.4",
     "support_interface_top_layers": "2",
     "support_interface_bottom_layers": "0",
     "brim_type": "outer_only",
     "brim_width": "10",
     "brim_object_gap": "0",
-    "outer_wall_speed": "80",
-    "inner_wall_speed": "120",
-    "sparse_infill_speed": "150"
+    "outer_wall_speed": "100",
+    "inner_wall_speed": "150"
 }
