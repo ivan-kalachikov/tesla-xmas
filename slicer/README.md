@@ -18,7 +18,7 @@ are **PETG**.
 
 | Preset | Parent | Nozzle (1st layer) | Bed | Fan | Max flow |
 |---|---|---|---|---|---|
-| PLA White - tesla-xmas | Elegoo PLA @ECC | 220 °C (220) | 60 °C | stock | stock |
+| PLA White - tesla-xmas | Elegoo PLA @ECC | 220 °C (225) | 60 °C | off 3 layers, then 60–100 %, overhangs 100 % | stock |
 | PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (250) | 75 °C | 0–20 %, overhangs 60 % | 6 mm³/s |
 
 - **PLA White** is the stock Elegoo profile, about 10 °C hotter for better layer bonding: the antler stands on its
@@ -37,6 +37,12 @@ are **PETG**.
 below that; letters on the dark boot lid get warmer in direct sun but still well under it in winter. Take the
 decor off before spring: a dark car in summer sun goes past 60 °C.
 
+**First layer.** If the first-layer infill lines lie side by side with gaps (round lines, a grid when you peel
+it off) while the walls look fine, the infill is under-extruded: the presets already slow the first layer to
+30/40 mm/s. If it still happens, the nozzle is too high: lower the Z offset on the printer by 0.02–0.04 mm
+during the first layer until the lines merge into a smooth sheet. Then run the slicer's flow-rate calibration
+for the spool.
+
 ## Process
 
 | Part | Preset | Parent | Layer | Walls | Infill | Speed (outer / inner) | Supports | Brim |
@@ -48,7 +54,7 @@ decor off before spring: a dark car in summer sun goes past 60 °C.
 | `nose` | Nose | 0.16mm Optimal | 0.16 | 3 | 15 % gyroid | stock | none | — |
 | `template_*` | Templates | 0.20mm Standard | 0.20 | 2 | 100 % | stock | none | — |
 
-Parents are the "… @Elegoo CC 0.4 nozzle" system presets. All presets: Arachne walls, seam at the back,
+Parents are the "… @Elegoo CC 0.4 nozzle" system presets. All presets: first layer at 30 mm/s (infill 40 mm/s), Arachne walls, seam at the back,
 prime tower off. Letters and pin have elephant-foot compensation (0.15 / 0.1 mm) so edges and the pin fit stay true.
 
 Notes:

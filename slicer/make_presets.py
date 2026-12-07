@@ -10,7 +10,9 @@ PRINTER = "Elegoo Centauri Carbon 0.4 nozzle"
 VERSION = "1.0.0.0"   # user presets must carry a parseable version
 TAG = " - tesla-xmas"
 
-common = {"enable_prime_tower": "0", "wall_generator": "arachne", "seam_position": "back"}
+# First layer slow: at stock speed the first-layer infill lines came out round and unfused (under-extrusion).
+common = {"enable_prime_tower": "0", "wall_generator": "arachne", "seam_position": "back",
+          "initial_layer_speed": "30", "initial_layer_infill_speed": "40"}
 
 PROCESS = {
     # Antler (white PLA): stands on a flat foot cut on the end of its plug, 250 mm tall. The layers run across
@@ -68,9 +70,13 @@ FILAMENT = {
     # run across its plug). Print PLA with the lid open / door ajar on the Centauri Carbon: a closed chamber
     # over a long print softens PLA and causes heat creep.
     "PLA White": ("Elegoo PLA @ECC", {
-        "nozzle_temperature": ["220"], "nozzle_temperature_initial_layer": ["220"],
+        "nozzle_temperature": ["220"], "nozzle_temperature_initial_layer": ["225"],
         "hot_plate_temp": ["60"], "hot_plate_temp_initial_layer": ["60"],
         "textured_plate_temp": ["60"], "textured_plate_temp_initial_layer": ["60"],
+        # off for 3 layers, then 60 % on long layers up to 100 % on short ones and overhangs: thin tines need it,
+        # 60 % on the big layers keeps the plug's layer bond
+        "close_fan_the_first_x_layers": ["3"], "fan_min_speed": ["60"], "fan_max_speed": ["100"],
+        "overhang_fan_speed": ["100"],
     }),
     # clear: hotter, slower, little fan -> lines fuse with fewer air gaps, more see-through
     "PETG Clear": ("Elegoo PETG Translucent @ECC", {
