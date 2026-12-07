@@ -2,8 +2,9 @@
 <html><head><meta charset="utf-8"><title>render</title>
 <style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
 <body>
-<!-- Локальный рендер статичных ракурсов: готовая модель Model 3 (Sketchfab, CC BY) + рога, клипса, нос.
-     Модель (model.glb) в репозиторий не кладётся. Запуск — viz/render_shots.js. -->
+<!-- Static renders of the chosen design: Model 3 (Sketchfab "Tesla 2018 Model 3", Ameer Studio, CC BY 4.0),
+     antlers (Gjuroo, CC BY 4.0) on clear drop bases at the top corners of the windscreen, red nose,
+     Feliz NA[T]AL around the rear badge. model.glb is not in the repository. Run with viz/render_shots.js. -->
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script>
@@ -13,84 +14,23 @@ const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const P = new URLSearchParams(location.search);
 const W = +P.get('w') || 1600, H = +P.get('h') || 1000;
 
-// ---------- рог (u — вперёд по машине, v — вверх), см ----------
-const SK = [
-  { p: [[0, -4], [0, 0], [-2.5, 5], [-5, 10], [-6, 15], [-5, 19.5], [-2.5, 23], [0.8, 24.5]], r: [1.45, 1.45, 1.3, 1.15, 1.0, .85, .7, .5] },
-  { p: [[-1, 2.5], [2.5, 4.5], [5.8, 4]], r: [.95, .8, .5] },
-  { p: [[2.5, 4.5], [4.6, 7.2]], r: [.7, .45] },
-  { p: [[-4.2, 8.5], [-1.5, 11], [0.6, 14.2]], r: [.85, .7, .48] },
-  { p: [[-5.9, 13.5], [-3, 16], [-1.4, 19.2]], r: [.8, .65, .45] },
-  { p: [[-5.5, 17.5], [-8.5, 20], [-9.2, 23.2]], r: [.7, .55, .4] }];
-function sweep(pts, rs, sides, aspect, tipLen) {
-  const pos = [], idx = [], Z = V3(0, 0, 1), n = pts.length;
-  for (let i = 0; i < n; i++) {
-    const t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(), b = t.clone().cross(Z).normalize();
-    for (let k = 0; k < sides; k++) { const a = k / sides * Math.PI * 2, c = Math.cos(a) * rs[i], s = Math.sin(a) * rs[i] * aspect; pos.push(pts[i].x + b.x * c, pts[i].y + b.y * c, s); }
-  }
-  for (let i = 0; i < n - 1; i++) for (let k = 0; k < sides; k++) { const a = i * sides + k, b = i * sides + (k + 1) % sides; idx.push(a, b, b + sides, a, b + sides, a + sides); }
-  const end = pts[n - 1].clone().add(pts[n - 1].clone().sub(pts[n - 2]).normalize().multiplyScalar(tipLen));
-  const s0 = pos.length / 3; pos.push(pts[0].x, pts[0].y, 0, end.x, end.y, 0);
-  for (let k = 0; k < sides; k++) { idx.push(s0, (k + 1) % sides, k); const o = (n - 1) * sides; idx.push(s0 + 1, o + k, o + (k + 1) % sides); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
-}
-function antlerGeoms(style, sizeCm) {
-  const k = sizeCm / 28.5 * .01, out = [];
-  for (const br of SK) {
-    let pts = br.p.map(([u, v]) => V3(u * k, v * k, 0)), rs = br.r.map(r => r * k * 1.55);
-    if (style === 'smooth') {
-      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), m = (pts.length - 1) * 10, rr = rs; pts = cur.getSpacedPoints(m);
-      rs = pts.map((_, i) => { const f = i / m * (rr.length - 1), j = Math.min(Math.floor(f), rr.length - 2); return rr[j] + (rr[j + 1] - rr[j]) * (f - j); });
-      const g = sweep(pts, rs, 16, .78, rs[rs.length - 1] * .9); g.computeVertexNormals(); out.push(g);
-      for (const [p, r] of [[pts[0], rs[0]], [pts[pts.length - 1], rs[rs.length - 1]]]) { const sp = new THREE.SphereGeometry(r, 16, 12); sp.scale(1, 1, .78); sp.translate(p.x, p.y, 0); out.push(sp); }
-    } else { const g = sweep(pts, rs.map(r => r * 1.15), 4, .62, rs[rs.length - 1] * 2.6).toNonIndexed(); g.computeVertexNormals(); out.push(g); }
-  }
-  return out;
-}
-// объёмный рог: u — вперёд, v — вверх, w — наружу (как у северного оленя: ствол уходит назад и в сторону, верх загибается вперёд)
-const SK3 = [{"p": [[0, -4, 0], [0, 0, 0], [-2.2, 5, 2.2], [-4.6, 10, 4.6], [-5.6, 15, 6.4], [-4.6, 19.5, 7.2], [-2.2, 23, 6.4], [1, 24.6, 4.6]], "r": [1.45, 1.45, 1.3, 1.15, 1, 0.85, 0.7, 0.5]}, {"p": [[-0.6, 2.6, 0.4], [2.4, 4.6, -0.4], [5.6, 4.2, -0.9]], "r": [0.95, 0.8, 0.5]}, {"p": [[2.4, 4.6, -0.4], [4.4, 7.3, -0.1]], "r": [0.7, 0.45]}, {"p": [[-4, 8.6, 3.8], [-1.5, 11.2, 3], [0.6, 14.2, 2.4]], "r": [0.85, 0.7, 0.48]}, {"p": [[-5.5, 13.6, 6], [-2.8, 16.2, 4.8], [-1.2, 19.2, 4.4]], "r": [0.8, 0.65, 0.45]}, {"p": [[-5.2, 17.6, 7], [-8.2, 20.2, 8.6], [-9, 23.3, 9.4]], "r": [0.7, 0.55, 0.4]}, {"p": [[-2.2, 23, 6.4], [-1.6, 26, 7.8]], "r": [0.55, 0.4]}];
-const SK3B = [{"p": [[0, -4, 0], [0, 0, 0], [-2.2, 5, 2.2], [-4.6, 10, 4.6], [-5.6, 15, 6.4], [-4.6, 19.5, 7.2], [-2.2, 23, 6.4], [1, 24.6, 4.6]], "r": [1.45, 1.45, 1.3, 1.15, 1, 0.85, 0.7, 0.5]}, {"p": [[-0.6, 2.6, 0.4], [2.4, 4.6, -0.4], [5.6, 4.2, -0.9]], "r": [0.95, 0.8, 0.5]}, {"p": [[2.4, 4.6, -0.4], [4.4, 7.3, -0.1]], "r": [0.7, 0.45]}, {"p": [[-4, 8.6, 3.8], [-1.5, 11.2, 3], [0.6, 14.2, 2.4]], "r": [0.85, 0.7, 0.48]}, {"p": [[-5.5, 13.6, 6], [-2.8, 16.2, 4.8], [-1.2, 19.2, 4.4]], "r": [0.8, 0.65, 0.45]}, {"p": [[-5.2, 17.6, 7], [-8.2, 20.2, 8.6], [-9, 23.3, 9.4]], "r": [0.7, 0.55, 0.4]}, {"p": [[-2.2, 23, 6.4], [-1.6, 26, 7.8]], "r": [0.55, 0.4]}, {"p": [[4, 4.4, -0.7], [5.4, 5.6, 0.3], [6.4, 7, 0.9]], "r": [0.55, 0.45, 0.35]}, {"p": [[-1.5, 11.2, 3], [0, 12, 4.2], [0.8, 13.2, 5.2]], "r": [0.55, 0.45, 0.33]}, {"p": [[-2.8, 16.2, 4.8], [-1.8, 17.4, 6.2], [-1.4, 18.8, 7.2]], "r": [0.5, 0.42, 0.32]}, {"p": [[-5.4, 14.2, 6.3], [-7.4, 15.2, 6.8], [-8.6, 16.8, 7]], "r": [0.6, 0.48, 0.35]}, {"p": [[-3.6, 21.4, 7], [-4.6, 23.6, 8.4], [-5, 25.6, 9.2]], "r": [0.55, 0.45, 0.33]}, {"p": [[-0.6, 24, 5.4], [1, 25.6, 6.6], [2.6, 26.4, 7]], "r": [0.45, 0.38, 0.3]}, {"p": [[-8.2, 20.2, 8.6], [-9.8, 21, 7.8], [-11, 21.4, 7]], "r": [0.42, 0.35, 0.28]}];   // ветвистее: двойная «лопата», развилки, задний отросток, корона
-const SK3C = [{"p": [[0, -4, 0], [0, 0, 0], [-1.2, 4.5, 3.2], [-2.6, 9, 6.6], [-3.4, 13.5, 9.6], [-3, 18, 11.6], [-1.6, 22, 12], [0.6, 25, 10.8]], "r": [1.45, 1.45, 1.3, 1.15, 1, 0.85, 0.7, 0.5]}, {"p": [[-0.4, 2.4, 1], [2.4, 4.2, 0.4], [5.4, 4.4, -0.4]], "r": [0.95, 0.8, 0.5]}, {"p": [[3.6, 4.3, 0], [4.8, 5.6, 0.8], [5.6, 7, 1.4]], "r": [0.6, 0.48, 0.36]}, {"p": [[2.4, 4.2, 0.4], [3.2, 5.8, -0.6], [4, 7.2, -1.4]], "r": [0.6, 0.48, 0.36]}, {"p": [[-2.2, 8, 5.8], [0.2, 10.4, 6.6], [2.6, 12.6, 7.2]], "r": [0.85, 0.7, 0.48]}, {"p": [[0.2, 10.4, 6.6], [0.8, 11.6, 8.2], [1.4, 12.6, 9.6]], "r": [0.55, 0.45, 0.34]}, {"p": [[-3.3, 12.6, 9], [-1, 15, 11.6], [0.8, 17.6, 13.8]], "r": [0.8, 0.65, 0.45]}, {"p": [[-3.3, 13.5, 9.6], [-6, 15, 10.8], [-7.8, 16.6, 11.4]], "r": [0.65, 0.52, 0.38]}, {"p": [[-3, 18, 11.6], [-3.8, 21, 14.6], [-3.6, 24, 16.2]], "r": [0.7, 0.55, 0.4]}, {"p": [[-1.6, 22, 12], [-2.6, 25, 12.8], [-2.8, 27.4, 13.4]], "r": [0.55, 0.45, 0.33]}, {"p": [[0, 24.2, 11.2], [2, 26, 10.6], [3.4, 27, 9.6]], "r": [0.45, 0.38, 0.3]}, {"p": [[-0.8, 23.4, 11.4], [-0.6, 25.4, 10], [-0.4, 27, 8.4]], "r": [0.45, 0.38, 0.3]}, {"p": [[-2.8, 20.5, 12], [-5.6, 22.4, 12.4], [-7, 24.4, 12]], "r": [0.55, 0.45, 0.33]}];   // ствол дугой наружу, отростки во все стороны — объём виден спереди
-const SK3D = [{"p": [[0, -4, 0], [0, 0, 0], [-1.2, 4.5, 3.2], [-2.6, 9, 6.6], [-3.4, 13.5, 9.6], [-3, 18, 11.6], [-1.6, 22, 12], [0.6, 25, 10.8]], "r": [1.45, 1.45, 1.3, 1.15, 1, 0.85, 0.7, 0.5]}, {"p": [[-0.4, 2.4, 1], [2.4, 4.2, 0.4], [5.4, 4.4, -0.4]], "r": [0.95, 0.8, 0.5]}, {"p": [[3.6, 4.3, 0], [4.8, 5.6, 0.8], [5.6, 7, 1.4]], "r": [0.6, 0.48, 0.36]}, {"p": [[2.4, 4.2, 0.4], [3.2, 5.8, -0.6], [4, 7.2, -1.4]], "r": [0.6, 0.48, 0.36]}, {"p": [[-2.2, 8, 5.8], [0.2, 10.4, 6.6], [2.6, 12.6, 7.2]], "r": [0.85, 0.7, 0.48]}, {"p": [[0.2, 10.4, 6.6], [0.8, 11.6, 8.2], [1.4, 12.6, 9.6]], "r": [0.55, 0.45, 0.34]}, {"p": [[-3.3, 12.6, 9], [-1, 15, 11.6], [0.8, 17.6, 13.8]], "r": [0.8, 0.65, 0.45]}, {"p": [[-3.3, 13.5, 9.6], [-6, 15, 10.8], [-7.8, 16.6, 11.4]], "r": [0.65, 0.52, 0.38]}, {"p": [[-3, 18, 11.6], [-3.8, 21, 14.6], [-3.6, 24, 16.2]], "r": [0.7, 0.55, 0.4]}, {"p": [[-1.6, 22, 12], [-2.6, 25, 12.8], [-2.8, 27.4, 13.4]], "r": [0.55, 0.45, 0.33]}, {"p": [[0, 24.2, 11.2], [2, 26, 10.6], [3.4, 27, 9.6]], "r": [0.45, 0.38, 0.3]}, {"p": [[-0.8, 23.4, 11.4], [-0.6, 25.4, 10], [-0.4, 27, 8.4]], "r": [0.45, 0.38, 0.3]}, {"p": [[-2.8, 20.5, 12], [-5.6, 22.4, 12.4], [-7, 24.4, 12]], "r": [0.55, 0.45, 0.33]}, {"p": [[-0.2, 16.2, 12.6], [0.4, 18.4, 12.2], [0.6, 20, 11.2]], "r": [0.45, 0.38, 0.3]}, {"p": [[-3.8, 21, 14.6], [-2.2, 23, 16], [-1.4, 24.6, 17]], "r": [0.45, 0.38, 0.3]}, {"p": [[-6, 15, 10.8], [-7, 17, 12.4], [-7.4, 18.6, 13.2]], "r": [0.45, 0.38, 0.3]}, {"p": [[-1.9, 6.8, 4.9], [-2.4, 8.4, 8], [-2.6, 9.4, 10]], "r": [0.55, 0.45, 0.34]}, {"p": [[-5.6, 22.4, 12.4], [-6.2, 24.6, 13.6], [-6.4, 26, 14]], "r": [0.42, 0.35, 0.3]}, {"p": [[-2.6, 25, 12.8], [-1.2, 26.6, 14.2], [-0.4, 27.6, 15]], "r": [0.4, 0.34, 0.3]}, {"p": [[-3.2, 16, 10.7], [-1.6, 17.6, 9], [-0.6, 19.2, 8.2]], "r": [0.5, 0.4, 0.32]}];   // ещё ветвистее: развилки на концах, 20 концов
-const SKRD = [{"p": [[0, -4, 0], [0, 0, 0], [-2.6, 5, 3.2], [-5.6, 10.5, 7], [-7, 16, 10.4], [-6.4, 21, 12.6], [-4.2, 25.4, 13.2], [-1.2, 28.4, 12.2], [1.4, 30, 10.6]], "r": [1.65, 1.65, 1.5, 1.32, 1.15, 1.04, 0.92, 0.7, 0.5]}, {"p": [[-0.2, 2, 0.6], [2.4, 2.8, 0.2], [4.6, 4, -0.2]], "r": [0.9, 1.5, 1.7], "a": 0.3}, {"p": [[5.2, 5.6, -0.2], [6.2, 6.6, -0.3]], "r": [0.45, 0.32]}, {"p": [[5.8, 4.4, -0.3], [7, 4.8, -0.4]], "r": [0.45, 0.32]}, {"p": [[5.4, 3, -0.3], [6.6, 2.4, -0.4]], "r": [0.42, 0.3]}, {"p": [[4.6, 2.6, -0.2], [5.4, 1.6, -0.3]], "r": [0.4, 0.28]}, {"p": [[-1.6, 4.6, 2], [0.8, 7.6, 2.6], [2.8, 9.4, 3]], "r": [1, 1.2, 1.2], "a": 0.38}, {"p": [[3, 10.4, 3], [3.8, 12, 3.2]], "r": [0.45, 0.3]}, {"p": [[3.8, 9.6, 3], [5.2, 10.4, 3]], "r": [0.42, 0.3]}, {"p": [[2, 10.2, 2.8], [2.4, 11.8, 2.4]], "r": [0.4, 0.28]}, {"p": [[-6.9, 14.6, 9.8], [-9, 15.8, 10.6], [-10.2, 17.4, 11]], "r": [0.65, 0.5, 0.38]}, {"p": [[-6.6, 19.6, 12.2], [-5, 24, 13.2], [-2.4, 27.4, 12.6], [0.2, 29.2, 11.2]], "r": [1, 2, 2, 1.4], "a": 0.28}, {"p": [[-6.6, 22.6, 12.8], [-8, 25, 13.4], [-8.4, 26.6, 13.6]], "r": [0.55, 0.42, 0.3]}, {"p": [[-5, 25.6, 13.4], [-5, 28.2, 14], [-4.8, 29.8, 14.2]], "r": [0.55, 0.42, 0.3]}, {"p": [[-2.6, 28.2, 12.8], [-1.6, 30.4, 13], [-1.2, 31.6, 13]], "r": [0.5, 0.4, 0.3]}, {"p": [[0.4, 29.6, 11], [2.2, 31, 10.6], [3, 31.8, 10.2]], "r": [0.45, 0.36, 0.28]}, {"p": [[-3.8, 27, 13.4], [-3.6, 28.6, 14.4]], "r": [0.42, 0.3]}];   // северный олень: ствол «С», лопата и второй отросток вперёд, задний отросток, ладонь с пальцами наверху
-function sweep3(pts, rs, sides, aspect, tipLen) {
-  const pos = [], idx = [], Z = V3(0, 0, 1), n = pts.length;
-  for (let i = 0; i < n; i++) {
-    const t = pts[Math.min(i + 1, n - 1)].clone().sub(pts[Math.max(i - 1, 0)]).normalize(), b = t.clone().cross(Z).normalize(), nn = b.clone().cross(t).normalize();
-    for (let k = 0; k < sides; k++) { const a = k / sides * Math.PI * 2, c = Math.cos(a) * rs[i], sn = Math.sin(a) * rs[i] * aspect; pos.push(pts[i].x + b.x * c + nn.x * sn, pts[i].y + b.y * c + nn.y * sn, pts[i].z + b.z * c + nn.z * sn); }
-  }
-  for (let i = 0; i < n - 1; i++) for (let k = 0; k < sides; k++) { const a = i * sides + k, b = i * sides + (k + 1) % sides; idx.push(a, b, b + sides, a, b + sides, a + sides); }
-  const end = pts[n - 1].clone().add(pts[n - 1].clone().sub(pts[n - 2]).normalize().multiplyScalar(tipLen));
-  const s0 = pos.length / 3; pos.push(pts[0].x, pts[0].y, pts[0].z, end.x, end.y, end.z);
-  for (let k = 0; k < sides; k++) { idx.push(s0, (k + 1) % sides, k); const o = (n - 1) * sides; idx.push(s0 + 1, o + k, o + (k + 1) % sides); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
-}
-function antlerGeoms3(style, sizeCm, side) {
-  const k = sizeCm / 28.5 * .01, out = [];
-  for (const br of ({ '3db': SK3B, '3dc': SK3C, '3dd': SK3D, 'rd': SKRD }[P.get('ant')] || SK3)) {
-    let pts = br.p.map(([u, v, w]) => V3(u * k, v * k, w * k)), rs = br.r.map(r => r * k * 1.55);
-    if (style === 'smooth') {
-      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), m = (pts.length - 1) * 10, rr = rs; pts = cur.getSpacedPoints(m);
-      rs = pts.map((_, i) => { const f = i / m * (rr.length - 1), j = Math.min(Math.floor(f), rr.length - 2); return rr[j] + (rr[j + 1] - rr[j]) * (f - j); });
-      const g = sweep3(pts, rs, 16, br.a || .78, rs[rs.length - 1] * .9); g.computeVertexNormals(); out.push(g);
-      if (!br.a) for (const [p, r] of [[pts[0], rs[0]], [pts[pts.length - 1], rs[rs.length - 1]]]) { const sp = new THREE.SphereGeometry(r, 16, 12); sp.translate(p.x, p.y, p.z); out.push(sp); }
-    } else {
-      const cur = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), m = (pts.length - 1) * 2, rr = rs; pts = cur.getSpacedPoints(m);
-      rs = pts.map((_, i) => { const f = i / m * (rr.length - 1), j = Math.min(Math.floor(f), rr.length - 2); return rr[j] + (rr[j + 1] - rr[j]) * (f - j); });
-      const g = sweep3(pts, rs.map(r => r * 1.15), 4, .62, rs[rs.length - 1] * 2.6).toNonIndexed(); g.computeVertexNormals(); out.push(g);
-    }
-  }
-  if (side < 0) for (const g of out) { g.scale(1, 1, -1); g.computeVertexNormals(); }
-  return out;
-}
-const amat = (c, style) => new THREE.MeshPhysicalMaterial({ color: { white: 0xf3f1ec, gray: 0x8a8f96, clear: 0xdcefff }[c], roughness: c === 'clear' ? .1 : .45,
-  clearcoat: .35, transparent: c === 'clear', opacity: c === 'clear' ? .55 : 1, flatShading: style === 'cyber', side: THREE.DoubleSide });
+// ---------- the chosen design (model units: metres; the model's T badge is 100 mm tall, the real one 82 mm) ----------
+const D = {
+  mount: { x: .6, z: -.45, pw: .1, pl: .14 },        // drop base 140 x 100 at the top corners of the windscreen
+  antler: { size: 20, pitch: 70 },                    // 1 unit of the antler model = 200 mm; beam back, brow tine forward
+  letters: { h: .0833, gap: .012, font: 'berkshire' }, // NA / AL: 68 mm real, just under the T
+  feliz: { font: 'mountains-of-christmas', cap: .049, ang: -12, dx: -.0166 },
+};
 
-// ---------- сцена ----------
+const amat = c => new THREE.MeshPhysicalMaterial({ color: { white: 0xf3f1ec, clear: 0xdcefff }[c], roughness: c === 'clear' ? .1 : .45,
+  clearcoat: .35, transparent: c === 'clear', opacity: c === 'clear' ? .55 : 1, side: THREE.DoubleSide });
+
+// ---------- scene ----------
 const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 R.setSize(W, H); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(R.domElement);
 const scene = new THREE.Scene();
-{ // студия: светлые софтбоксы дают «отлив» на металлике
+{ // studio: bright softboxes give the metallic paint its sheen
   const sc = new THREE.Scene(), pm = new THREE.PMREMGenerator(R);
   sc.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 16), new THREE.MeshBasicMaterial({ color: 0x3a3f4a, side: THREE.BackSide })));
   const box = (w, h, d, x, y, z, c) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c })); b.position.set(x, y, z); sc.add(b); };
@@ -98,7 +38,7 @@ const scene = new THREE.Scene();
   box(10, 5, .2, 0, 3, -16, 0xe9eef8); box(10, 5, .2, 0, 3, 16, 0xcfd6e6); box(60, .2, 60, 0, -1, 0, 0x8c8a86);
   scene.environment = pm.fromScene(sc, .02).texture;
 }
-const BG = P.get('bg') || '#2c3039'; scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 12, 34);   // тёмная студия — белые рога видно
+const BG = P.get('bg') || '#2c3039'; scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 12, 34);
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-3, 8, -4); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 20 }); sun.shadow.radius = 6; sun.shadow.bias = -.0004;
 scene.add(sun, new THREE.HemisphereLight(0xeef3ff, 0x55524e, .5));
@@ -106,8 +46,7 @@ const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshSta
 ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
 const cam = new THREE.PerspectiveCamera(+P.get('fov') || 28, W / H, .02, 100);
 
-// колпак Aero 2021+: светло-серебристый диск с 10 закрученными прорезями
-// колпак 18" Aero (2021+), как на фото: 5 «стрелок» из пар спиц, сходящихся к центру, внешнее кольцо, чёрный центр с T
+// 18" Aero wheel cover (2021+): 5 arrows of paired spokes, outer ring, black centre cap with T
 function aeroCover(r) {
   const silver = new THREE.MeshPhysicalMaterial({ color: 0xc9ccd0, metalness: .5, roughness: .34, clearcoat: .6 });
   const g = new THREE.Group(), ex = { depth: .012, bevelEnabled: true, bevelThickness: .007, bevelSize: .004, bevelSegments: 3, curveSegments: 64 };
@@ -115,9 +54,7 @@ function aeroCover(r) {
   const hole = new THREE.Path(); hole.absarc(0, 0, r * .86, 0, Math.PI * 2, true); ring.holes.push(hole);
   g.add(new THREE.Mesh(new THREE.ExtrudeGeometry(ring, ex), silver));
   for (let k = 0; k < 5; k++) for (const side of [-1, 1]) {
-    const th = k / 5 * Math.PI * 2 + Math.PI / 2, P = [];
-    // спица: острый кончик у центра (r .23), к ободу расширяется; пара спиц расходится буквой V
-    const n = 10, L = [], Rr = [];
+    const th = k / 5 * Math.PI * 2 + Math.PI / 2, n = 10, L = [], Rr = [];
     for (let i = 0; i <= n; i++) {
       const t = i / n, rr = r * (.27 + .62 * t), c = th + side * (.025 + .235 * t) + .03 * t, w = .01 + .33 * t ** .8;
       L.push([rr, c - w / 2]); Rr.push([rr, c + w / 2]);
@@ -136,231 +73,107 @@ function aeroCover(r) {
   return g;
 }
 
-const paint = new THREE.MeshPhysicalMaterial({ color: 0x1a2d66, metalness: .62, roughness: .3, clearcoat: 1, clearcoatRoughness: .03 });
+const paint = new THREE.MeshPhysicalMaterial({ color: 0x1a2d66, metalness: .62, roughness: .3, clearcoat: 1, clearcoatRoughness: .03 });   // Deep Blue Metallic
 const ray = new THREE.Raycaster();
 const hitList = (objs, from, dir) => { ray.set(from, dir.clone().normalize()); return ray.intersectObjects(objs, true); };
+const normalAt = h => h.face.normal.clone().transformDirection(h.object.matrixWorld);
 
-let antGLB = null;
 new THREE.GLTFLoader().load('model.glb', async gl => {
-  if (P.get('ant') === 'glb') antGLB = (await new THREE.GLTFLoader().loadAsync('antR.glb')).scene;
+  const antGLB = (await new THREE.GLTFLoader().loadAsync('antler.glb')).scene;
+  const FJ = await (await fetch('letters.json')).json();
   const car = gl.scene; car.scale.setScalar(.01); car.position.y = .745;
-  const glassFL = [], glassFR = [], glassRL = [], glassRR = [], wsGlass = [], bodyMeshes = [], wheels = [];
+  const wsGlass = [], bodyMeshes = [];
   car.traverse(o => {
     if (!o.isMesh) return;
     o.castShadow = true; o.receiveShadow = true;
     const mn = (o.material.name || '');
     if (mn === 'primary' || mn === 'primary.001') { o.material = paint; bodyMeshes.push(o); }
-    if (o.name.startsWith('chrome.001')) o.material = new THREE.MeshPhysicalMaterial({ color: 0xe4e6ea, metalness: .65, roughness: .28, clearcoat: 1 });   // задний значок T — светлый хром
-    if (o.name.startsWith('door_lf_glass')) glassFL.push(o);
-    if (o.name.startsWith('door_rf_glass')) glassFR.push(o);
-    if (o.name.startsWith('door_lr_glass')) glassRL.push(o);
+    if (o.name.startsWith('chrome.001')) o.material = new THREE.MeshPhysicalMaterial({ color: 0xe4e6ea, metalness: .65, roughness: .28, clearcoat: 1 });   // rear T badge
     if (o.name.startsWith('windscreen')) wsGlass.push(o);
-    if (o.name.startsWith('door_rr_glass')) glassRR.push(o);
-    if (/^wheels(\.001)?_wheels\.6/.test(o.name)) o.visible = false;   // спицы штатных дисков — под колпаком не видны
+    if (/^wheels(\.001)?_wheels\.6/.test(o.name)) o.visible = false;   // stock spokes, hidden under the covers
   });
   scene.add(car); car.updateMatrixWorld(true);
 
-  // колпаки на все колёса (центры — из геометрии шин модели)
   for (const [z, s] of [[-1.757, -1], [-1.757, 1], [1.447, -1], [1.447, 1]]) {
     const c = aeroCover(.285); c.position.set(s * 1.062, .373, z); c.rotation.y = s * Math.PI / 2; scene.add(c);
   }
 
-  // номер-заглушка и нос
-  const front = hitList(bodyMeshes, V3(0, .6, -5), V3(0, 0, 1))[0];
+  // placeholder number plate and the nose (dome 70 x 30 mm between the badge and the plate)
   const cv = document.createElement('canvas'); cv.width = 520; cv.height = 112; const x = cv.getContext('2d');
   x.fillStyle = '#f2f2ee'; x.fillRect(0, 0, 520, 112); x.fillStyle = '#1f3fa8'; x.fillRect(0, 0, 46, 112); x.fillStyle = '#f2c200'; x.fillRect(474, 0, 46, 112);
   x.fillStyle = '#fff'; x.font = '700 22px sans-serif'; x.fillText('P', 14, 98); x.fillStyle = '#111'; x.font = '700 80px sans-serif'; x.textAlign = 'center'; x.fillText('NATAL', 260, 86);
   const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
-  const ph = hitList(car.children, V3(0, .39, -5), V3(0, 0, 1))[0];
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(.52, .112, .006), [0, 0, 0, 0, new THREE.MeshStandardMaterial({ map: tex, roughness: .45 }), new THREE.MeshStandardMaterial({ color: 0x222222 })].map(m => m || new THREE.MeshStandardMaterial({ color: 0x222222 })));
-  plate.material[4] = new THREE.MeshStandardMaterial({ map: tex, roughness: .45 }); plate.rotation.y = Math.PI;
-  plate.position.set(0, .39, ph.point.z - .006); plate.castShadow = true; scene.add(plate);
+  const ph = hitList(car.children, V3(0, .39, -5), V3(0, 0, 1))[0], dark = new THREE.MeshStandardMaterial({ color: 0x222222 });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(.52, .112, .006), [dark, dark, dark, dark, new THREE.MeshStandardMaterial({ map: tex, roughness: .45 }), dark]);
+  plate.rotation.y = Math.PI; plate.position.set(0, .39, ph.point.z - .006); plate.castShadow = true; scene.add(plate);
   const nh = hitList(bodyMeshes, V3(0, .61, -5), V3(0, 0, 1))[0];
   const ng = new THREE.SphereGeometry(.035, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2); ng.rotateX(-Math.PI / 2);
   const nose = new THREE.Mesh(ng, new THREE.MeshPhysicalMaterial({ color: 0xd3202e, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 }));
   nose.position.copy(nh.point).add(V3(0, 0, .004)); nose.castShadow = true; scene.add(nose);
 
-  // рога: на верхней кромке передних стёкол, у задней стойки двери
-  const style = P.get('style') || 'cyber', color = P.get('color') || 'white', size = +P.get('size') || 26;
-  const anchor = {};
-  if (P.get('mount') === 'ws') for (const s of [-1, 1]) {
-    // верхний угол лобового: площадка на VHB прямо на стекле, клин выравнивает рог по вертикали
-    const best = hitList(wsGlass, V3(s * (+P.get('wx') || .6), 3, +P.get('wz') || -.44), V3(0, -1, 0))[0];
-    const n = best.face.normal.clone().transformDirection(best.object.matrixWorld); if (n.y < 0) n.negate();
-    const m = amat(P.get('padc') || color, 'smooth'), pw = +P.get('pw') || .05, pl = +P.get('pl') || .07, sock = P.get('sock') === '1';
+  // antlers: clear drop on the glass, pedestal, burr, antler (right one from the model, left mirrored)
+  const anchor = {}, clear = amat('clear'), white = amat('white');
+  for (const s of [-1, 1]) {
+    const best = hitList(wsGlass, V3(s * D.mount.x, 3, D.mount.z), V3(0, -1, 0))[0];
+    const n = normalAt(best); if (n.y < 0) n.negate();
     const fwd = V3(0, 0, -1).sub(n.clone().multiplyScalar(-n.z)).normalize();
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(pw, .004, pl), m);
-    pad.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd.clone().cross(n).normalize().negate(), n, fwd.clone().negate()));
-    pad.position.copy(best.point).addScaledVector(n, .002); pad.castShadow = true;
-    const org = P.get('base') === 'org';
-    if (org) {   // база-«капля»: низкий обтекаемый бугорок по стеклу + пенёк, на нём корона рога (байонет: вставить и повернуть до щелчка)
-      const mg = new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2);
-      const mound = new THREE.Mesh(mg, m); mound.quaternion.copy(pad.quaternion); mound.scale.set(pw / 2, .011, pl / 2);
-      mound.position.copy(best.point).addScaledVector(fwd, -.008); mound.castShadow = true; scene.add(mound);
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(.0105, .016, .016, 40), m); ped.position.copy(best.point).add(V3(0, .016, 0)); ped.castShadow = true; scene.add(ped);
-      const burr = new THREE.Mesh(new THREE.TorusGeometry(.0115, .0038, 14, 40), amat(color, 'smooth')); burr.rotation.x = Math.PI / 2;
-      burr.position.copy(best.point).add(V3(0, .0255, 0)); burr.castShadow = true; scene.add(burr);
-    } else scene.add(pad);
-    const wh = sock ? .034 : .022, wedge = new THREE.Mesh(new THREE.BoxGeometry(sock ? .04 : .03, wh, sock ? .075 : .045), m);
-    wedge.position.copy(best.point).add(V3(0, wh / 2 - .002, 0)); wedge.castShadow = true; if (!org) scene.add(wedge);
-    if (sock && !org) {   // ласточкин хвост вдоль потока: рог вдвигается спереди назад до упора, защёлка спереди
-      const am0 = amat(color, 'smooth');
-      const ten = new THREE.Mesh(new THREE.BoxGeometry(.022, .012, .06), am0); ten.position.copy(best.point).add(V3(0, wh - .002 + .006, .004)); scene.add(ten);
-      const stop = new THREE.Mesh(new THREE.BoxGeometry(.04, .012, .006), m); stop.position.copy(best.point).add(V3(0, wh - .002 + .006, .0375)); scene.add(stop);
-    }
-    const a = new THREE.Group(), am = amat(color, style);
-    if (P.get('ant') === 'glb') {   // готовая модель рога (CC BY), правый; левый — зеркально
-      const inner = antGLB.clone(true); inner.traverse(o => { if (o.isMesh) { o.geometry.computeVertexNormals(); o.material = am; o.castShadow = true; } });
-      inner.rotation.z = (+P.get('ath') || 70) * Math.PI / 180;   // наклон: ствол назад, надглазный вперёд
-      const sc = size / 100; inner.scale.set(sc, sc, sc * s); a.add(inner);
-    } else for (const g of (P.get('ant') && /^(3d|rd)/.test(P.get('ant')) ? antlerGeoms3(style, size, s) : antlerGeoms(style, size))) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
-    a.position.copy(best.point).add(V3(0, org ? .027 : sock ? .042 : .018, 0)); a.rotation.y = Math.PI / 2; a.rotateX(s * (P.get('tilt') ? +P.get('tilt') * Math.PI / 180 : .12));   // наклон наружу вокруг оси потока
-    scene.add(a); anchor[s] = best.point.clone();
-  }
-  else if (P.get('mount') === 'mirror') for (const s of [-1, 1]) {
-    // самая высокая точка корпуса зеркала: площадка с VHB и рог на ней
-    let best = null;
-    for (let x = .95; x < 1.2; x += .005) for (let z = -.9; z < -.6; z += .005) {
-      const h = hitList(bodyMeshes, V3(s * x, 2, z), V3(0, -1, 0))[0];
-      if (h && h.point.y > .95 && h.point.y < 1.3 && (!best || h.point.y > best.point.y)) best = h;
-    }
-    const m = amat(color, 'smooth');
-    const pad = new THREE.Mesh(new THREE.CylinderGeometry(.5, .5, .004, 40), m); pad.scale.set(.035, 1, .06);
-    pad.position.copy(best.point).add(V3(0, .0015, .006)); pad.castShadow = true; scene.add(pad);
-    const a = new THREE.Group(), am = amat(color, style);
-    for (const g of antlerGeoms(style, size)) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
-    a.position.copy(best.point).add(V3(0, .004, .006)); a.rotation.y = Math.PI / 2;
-    scene.add(a); anchor[s] = best.point.clone();
-  }
-  else for (const [s, list] of P.get('ag') === 'rear' ? [[-1, glassRL], [1, glassRR]] : [[-1, glassFL], [1, glassFR]]) {
-    let best = null;
-    for (let y = 1.6; y > 1.1; y -= .002) { const h = hitList(list, V3(s * 3, y, +P.get('az') || -.3), V3(-s, 0, 0))[0]; if (h) { best = h; break; } }
-    const n = best.face.normal.clone().transformDirection(best.object.matrixWorld); if (n.x * s < 0) n.negate();
-    const up = V3(0, 1, 0).sub(n.clone().multiplyScalar(n.y)).normalize();
-    const m = amat(color, 'smooth');
-    const clip = new THREE.Group();
-    const outer = new THREE.Mesh(new THREE.BoxGeometry(.05, .045, .006), m); outer.position.set(0, -.019, .0035);
-    const bridge = new THREE.Mesh(new THREE.BoxGeometry(.05, .0025, .014), m); bridge.position.set(0, .0012, -.0015);
-    clip.add(outer, bridge); clip.position.copy(best.point);
-    clip.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(up.clone().cross(n).normalize(), up, n));
-    clip.traverse(o => o.castShadow = true); scene.add(clip);
-    const a = new THREE.Group(), am = amat(color, style);
-    for (const g of antlerGeoms(style, size)) { const me = new THREE.Mesh(g, am); me.castShadow = true; a.add(me); }
-    // в локальных осях рога u = +X; у машины «вперёд» = -Z
-    a.position.copy(best.point).addScaledVector(n, .013).addScaledVector(up, -.012);
-    a.rotation.y = Math.PI / 2; a.rotateX(s * .16);      // плоскость рога вдоль потока (u -> вперёд, -Z), верх чуть наружу
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(fwd.clone().cross(n).normalize().negate(), n, fwd.clone().negate()));
+    const mound = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2), clear);
+    mound.quaternion.copy(q); mound.scale.set(D.mount.pw / 2, .011, D.mount.pl / 2);
+    mound.position.copy(best.point).addScaledVector(fwd, -.008); mound.castShadow = true; scene.add(mound);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(.0105, .016, .016, 40), clear); ped.position.copy(best.point).add(V3(0, .016, 0)); ped.castShadow = true; scene.add(ped);
+    const burr = new THREE.Mesh(new THREE.TorusGeometry(.0115, .0038, 14, 40), white); burr.rotation.x = Math.PI / 2;
+    burr.position.copy(best.point).add(V3(0, .0255, 0)); burr.castShadow = true; scene.add(burr);
+    const a = new THREE.Group(), inner = antGLB.clone(true);
+    inner.traverse(o => { if (o.isMesh) { o.geometry.computeVertexNormals(); o.material = white; o.castShadow = true; } });
+    inner.rotation.z = D.antler.pitch * Math.PI / 180;
+    const sc = D.antler.size / 100; inner.scale.set(sc, sc, sc * s); a.add(inner);
+    a.position.copy(best.point).add(V3(0, .027, 0)); a.rotation.y = Math.PI / 2;   // local x -> forward, z -> outward
     scene.add(a); anchor[s] = best.point.clone();
   }
 
-  // ---------- надпись вокруг заднего значка T: «FELIZ NA[T]AL» ----------
-  function glyph(c, H, w, st) {
-    const g = st * .75, sh = [], R = (x, y, ww, hh) => sh.push([[x, y], [x + ww, y], [x + ww, y + hh], [x, y + hh]]);
-    const D = (x0, y0, x1, y1) => { const sw = st / Math.sin(Math.atan2(Math.abs(y1 - y0), Math.abs(x1 - x0))); sh.push([[x0, y0], [x0 + sw, y0], [x1 + sw, y1], [x1, y1]]); };
-    if (c === 'A') { const sw = st / Math.sin(Math.atan2(H, w / 2)), yi = H * (w / 2 - sw) / (w / 2 - sw / 2);
-      sh.push([[0, 0], [sw, 0], [w / 2, yi], [w - sw, 0], [w, 0], [w / 2 + sw / 2, H], [w / 2 - sw / 2, H]]); }
-    else if (c === 'N') { R(0, 0, st, H); R(w - st, 0, st, H); D(0.05 * st, H, w - st * 1.05 - (st / Math.sin(Math.atan2(H, w - 2 * st))) + st, 0); sh[sh.length - 1] = [[0, H], [st * 1.25, H], [w - st * .02, 0], [w - st * 1.27, 0]]; }
-    else if (c === 'L') { R(0, 0, st, H); R(st + g, 0, w - st - g, st); }
-    else if (c === 'E') { R(0, 0, w, st); R(0, H / 2 - st / 2, w, st); R(0, H - st, w, st); }
-    else if (c === 'F') { R(0, 0, st, H - st - g); R(0, H - st, w, st); R(st + g, H / 2 - st / 2, w * .8 - st - g, st); }
-    else if (c === 'I') R(0, 0, st, H);
-    else if (c === 'Z') { R(0, H - st, w, st); R(0, 0, w, st); sh.push([[w - st * 1.3, H - st], [w, H - st], [st * 1.3, st], [0, st]]); }
-    return sh;
-  }
-  const adv = (c, w, st) => c === ' ' ? w * .55 : c === 'I' ? st : w;
+  // Feliz NA[T]AL around the rear badge
   const letterMat = new THREE.MeshPhysicalMaterial({ color: 0xf6f5f1, roughness: .35, clearcoat: .5 });
-  function placeLine(str, H, w, st, track, x0, yc, align) {   // align: 'right' — строка кончается в x0
-    let tot = 0; for (const c of str) tot += adv(c, w, st) + track; tot -= track;
-    let x = align === 'right' ? x0 - tot : align === 'center' ? x0 - tot / 2 : x0;
-    for (const c of str) {
-      const a = adv(c, w, st);
-      if (c !== ' ') {
-        const cx = x + a / 2, h = hitList(bodyMeshes, V3(cx, yc, 5), V3(0, 0, -1))[0];
-        if (h) {
-          const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
-          for (const poly of glyph(c, H, w, st)) {
-            const shp = new THREE.Shape(poly.map(([px, py]) => new THREE.Vector2(px - a / 2, py - H / 2)));
-            const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shp, { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: .0005, bevelSegments: 2 }), letterMat);
-            m.position.copy(h.point).addScaledVector(n, .0018); m.lookAt(m.position.clone().add(n)); m.rotateZ(0);
-            // lookAt даёт +Z по нормали; ось X буквы — вдоль машины поперёк (мир -X при взгляде сзади)
-            m.rotateY(0); m.castShadow = true; scene.add(m);
-          }
-        }
-      }
-      x += a + track;
-    }
+  const shapeGeo = (F, bevel) => {
+    const sp = new THREE.ShapePath();
+    for (const c of F.contours) { sp.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) sp.lineTo(q[0], q[1]); }
+    return new THREE.ExtrudeGeometry(sp.toShapes(false), { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: bevel, bevelSegments: 2, curveSegments: 4 });
+  };
+  const stick = (geo, cx, cy, lift, rot = 0) => {   // put a flat glyph geometry (centred at 0,0) on the body at (cx, cy)
+    const h = hitList(bodyMeshes, V3(cx, cy, 5), V3(0, 0, -1))[0], n = normalAt(h);
+    const m = new THREE.Mesh(geo, letterMat); m.position.copy(h.point).addScaledVector(n, lift);
+    m.lookAt(m.position.clone().add(n)); m.rotateZ(rot); m.castShadow = true; scene.add(m);
+  };
+  const tW = .054, base = .966, LH = D.letters.h;   // badge half-width and bottom on the model
+  for (const [wd, sgn] of [['NA', -1], ['AL', 1]]) {
+    const F = FJ[D.letters.font + '-' + wd], k = LH / F.ymax, geo = shapeGeo(F, .006);
+    geo.scale(k, k, 1);
+    geo.translate(sgn < 0 ? -(tW + D.letters.gap) - F.xmax * k : tW + D.letters.gap - F.xmin * k, 0, 0); geo.computeBoundingBox();
+    const cx = (geo.boundingBox.min.x + geo.boundingBox.max.x) / 2;
+    geo.translate(-cx, -LH / 2, 0); stick(geo, cx, base + LH / 2, .002);
   }
-  const LT = P.get('letters');
-  if (LT) {
-    const tC = 1.014, tW = .054;
-    if (LT === 'two') {      // FELIZ над значком (по кромке крышки), NA [T] AL — в рост значка
-      const H = .092, w = .076, st = .0155, tr = .02;
-      placeLine('NA', H, w, st, tr, -(tW + .014), tC - .002, 'right'); placeLine('AL', H, w, st, tr, tW + .014, tC - .002, 'left');
-      const fh = +P.get('fh') || .042;
-      placeLine('FELIZ', fh, fh * .82, fh * .17, fh * .25, 0, +P.get('fy') || 1.098, 'center');
-    } else if (LT === 'tag') {      // NA [T] AL крупно по низу значка, FELIZ мельче сверху слева над N
-      const H = +P.get('nh') || .078, w = H * .82, st = H * .165, tr = H * .22, base = .966, yc = base + H / 2;
-      let nW = 2 * w + tr;
-      if (P.get('nf')) {   // NA / AL шрифтом из feliz.json (ключи <nf>-NA, <nf>-AL); H — высота от базовой линии до верха букв
-        const FJ = await (await fetch('feliz.json')).json(), gap = +P.get('ng') || .014;
-        for (const [wd, sgn] of [['NA', -1], ['AL', 1]]) {
-          const F = FJ[P.get('nf') + '-' + wd], k = H / F.ymax, sp = new THREE.ShapePath();
-          for (const c of F.contours) { sp.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) sp.lineTo(q[0], q[1]); }
-          const geo = new THREE.ExtrudeGeometry(sp.toShapes(false), { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: .006, bevelSegments: 2 });
-          geo.scale(k, k, 1);
-          const x0 = sgn < 0 ? -(tW + gap) - F.xmax * k : tW + gap - F.xmin * k;
-          geo.translate(x0, 0, 0); geo.computeBoundingBox();
-          const cx = (geo.boundingBox.min.x + geo.boundingBox.max.x) / 2, h = hitList(bodyMeshes, V3(cx, base + H / 2, 5), V3(0, 0, -1))[0];
-          const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
-          geo.translate(-cx, -H / 2, 0);
-          const m = new THREE.Mesh(geo, letterMat); m.position.copy(h.point).addScaledVector(n, .002); m.lookAt(m.position.clone().add(n));
-          m.castShadow = true; scene.add(m);
-          if (sgn < 0) nW = (F.xmax - F.xmin) * k;
-        }
-      } else { placeLine('NA', H, w, st, tr, -(tW + .014), yc, 'right'); placeLine('AL', H, w, st, tr, tW + .014, yc, 'left'); }
-      const fh = +P.get('fh') || .034;
-      if (!P.get('font')) placeLine('FELIZ', fh, fh * .82, fh * .17, fh * .24, -(tW + .014) - nW, base + H + .008 + fh / 2, 'left');
-      else {   // «Feliz» рукописным шрифтом, по диагонали
-        const F = (await (await fetch('feliz.json')).json())[P.get('font')];
-        const cap = +P.get('fc') || .034, ang = (P.get('fa') ? +P.get('fa') : 9) * Math.PI / 180;
-        const sp = new THREE.ShapePath();
-        for (const c of F.contours) { sp.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) sp.lineTo(q[0], q[1]); }
-        const geo = new THREE.ExtrudeGeometry(sp.toShapes(P.get('ccw') === '1'), { depth: .0012, bevelEnabled: true, bevelThickness: .0006, bevelSize: .012, bevelSegments: 2, curveSegments: 4 });
-        geo.translate(-(F.xmin + F.xmax) / 2, -(F.ymin + F.ymax) / 2, 0); geo.scale(cap, cap, 1);
-        const ww = cap * (F.xmax - F.xmin), hh = cap * (F.ymax - F.ymin);
-        const sa = Math.abs(Math.sin(ang)), ca = Math.cos(ang), bw = ww * ca + hh * sa, bh = hh * ca + ww * sa;
-        const cx = -(tW + .02) - bw / 2 + (+P.get('fx') || 0), cy = base + H + .004 + bh / 2 + (+P.get('fy') || 0);
-        const h = hitList(bodyMeshes, V3(cx, cy, 5), V3(0, 0, -1))[0], n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
-        const m = new THREE.Mesh(geo, letterMat); m.position.copy(h.point).addScaledVector(n, .003);
-        m.lookAt(m.position.clone().add(n)); m.rotateZ(-ang); m.castShadow = true; scene.add(m);
-      }
-    } else if (LT === 'big') {      // только NA [T] AL — в рост значка
-      const H = .095, w = .078, st = .016, tr = .022;
-      placeLine('NA', H, w, st, tr, -(tW + .014), tC, 'right'); placeLine('AL', H, w, st, tr, tW + .014, tC, 'left');
-    } else {                 // одной строкой
-      const H = .056, w = .046, st = .0095, tr = .011;
-      placeLine('FELIZ NA', H, w, st, tr, -(tW + .016), tC, 'right'); placeLine('AL', H, w, st, tr, tW + .016, tC, 'left');
-    }
+  { // Feliz, rising left to right, above NA
+    const F = FJ[D.feliz.font], cap = D.feliz.cap, ang = D.feliz.ang * Math.PI / 180, geo = shapeGeo(F, .012);
+    geo.translate(-(F.xmin + F.xmax) / 2, -(F.ymin + F.ymax) / 2, 0); geo.scale(cap, cap, 1);
+    const ww = cap * (F.xmax - F.xmin), hh = cap * (F.ymax - F.ymin);
+    const sa = Math.abs(Math.sin(ang)), ca = Math.cos(ang), bw = ww * ca + hh * sa, bh = hh * ca + ww * sa;
+    stick(geo, -(tW + .02) - bw / 2 + D.feliz.dx, base + LH + .004 + bh / 2, .003, -ang);
   }
-  window.ANCH = { L: anchor[-1], R: anchor[1], nose: nose.position.clone() };
 
   const v = P.get('view') || 'hero', A = anchor[-1], N = nose.position;
   const views = {
     hero: [V3(-6.2, 1.95, -3.9), V3(0, .76, -.55)],
     hero2: [V3(-3.3, 1.75, -1.9), V3(-.3, 1.08, -.35)],
     front: [V3(0, 1.25, -6.6), V3(0, .82, 0)],
+    frontc: [V3(0, 1.85, -3.9), V3(0, 1.55, -.45)],
     side: [V3(-6.9, 1.15, -.1), V3(0, .78, -.1)],
     rear: [V3(4.3, 1.9, 5.0), V3(0, .75, .2)],
-    clip: [V3(A.x - 1.0, A.y + .12, A.z - .75), V3(A.x, A.y + .07, A.z)],
-    nose: [V3(N.x - .9, N.y + .35, N.z - 1.25), V3(N.x, N.y - .02, N.z + .05)],
-    top: [V3(-2.6, 3.4, -3.4), V3(0, 1.0, -.1)],
-    wheel: [V3(-2.5, .5, -1.95), V3(-1.06, .373, -1.757)],
-    back: [V3(.0, 1.25, 5.6), V3(0, .9, 2.4)],
     back34: [V3(-2.6, 1.5, 5.4), V3(0, .92, 2.2)],
     backc: [V3(0, 1.1, 4.3), V3(0, .97, 2.4)],
-    mirror: [V3(A.x - .85, A.y + .22, A.z - .7), V3(A.x, A.y + .05, A.z + .02)],
+    nose: [V3(N.x - .9, N.y + .35, N.z - 1.25), V3(N.x, N.y - .02, N.z + .05)],
+    wheel: [V3(-2.5, .5, -1.95), V3(-1.06, .373, -1.757)],
     wsc: [V3(A.x - 1.1, A.y + .35, A.z - 1.1), V3(A.x + .1, A.y + .05, A.z)],
-    frontc: [V3(0, 1.85, -3.9), V3(0, 1.55, -.45)],
-    basec: [V3(A.x - .42, A.y + .16, A.z - .38), V3(A.x, A.y + .07, A.z)]
+    basec: [V3(A.x - .42, A.y + .16, A.z - .38), V3(A.x, A.y + .07, A.z)],
   }[v];
   cam.position.copy(views[0]); cam.lookAt(views[1]); cam.updateProjectionMatrix();
   R.render(scene, cam); document.title = 'done';

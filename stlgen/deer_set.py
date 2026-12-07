@@ -1,7 +1,7 @@
 """Deer set for Tesla Model 3, all printed (PETG/PLA): antlers on clear windscreen bases (bayonet + locking pin),
 red nose, and Feliz NA[T]AL letters with mounting templates.
 
-    python3 deer_set.py            # writes ../stl/deer/*.stl
+    python3 deer_set.py            # writes ../stl/*.stl
 
 All sizes in mm. Frames:
   antler frame  a: x forward, y up, z outward (right side); origin = antler base point
@@ -14,7 +14,7 @@ import trimesh
 from manifold3d import Manifold, Mesh, CrossSection, FillRule
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'stl', 'deer')
+OUT = os.path.join(HERE, '..', 'stl')
 sys.path.insert(0, HERE)
 from textoutline import text_contours
 

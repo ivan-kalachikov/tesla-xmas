@@ -1,6 +1,6 @@
 # Олень для Model 3: STL
 
-Генератор: `../../stlgen/deer_set.py` (`python3 deer_set.py`). Размеры в мм.
+Генератор: `../stlgen/deer_set.py` (`python3 deer_set.py`). Размеры в мм.
 
 | Файл | Шт. | Печать |
 |---|---|---|
@@ -17,4 +17,4 @@
 
 Рога: «Antlers» by Gjuroo (https://sketchfab.com/3d-models/antlers-1c0583cade2a4ccdaf45a17f80503bac),
 CC BY 4.0 — повёрнуты, обрезаны по основанию, добавлены корона, штырь байонета и отверстие под шпильку.
-Шрифты Berkshire Swash и Mountains of Christmas — SIL Open Font License (`../../fonts`).
+Шрифты Berkshire Swash и Mountains of Christmas — SIL Open Font License (`../fonts`).
