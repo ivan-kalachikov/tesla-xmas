@@ -313,8 +313,10 @@ def pin(squeeze=0.0):
 
 
 # ================================================================ nose
-NOSE_R, NOSE_CUT = 35.0, 10.0   # ball dia 70, cut 10 mm below the centre: 64 % of the ball, 45 mm tall, base dia 67
+NOSE_R = 45.0                    # ball dia 90 (dia 70 looked small next to 250 mm antlers)
+NOSE_CUT = NOSE_R * 2 / 7        # cut 12.9 mm below the centre: 64 % of the ball, 58 mm tall, base dia 86
 # (the side at the base leans in only 17 deg from vertical: prints without support)
+# On the car: base top edge ~12 mm below the bumper's upper crease, where a dia 86 disc is within 0.4 mm of flat.
 
 
 def nose():
