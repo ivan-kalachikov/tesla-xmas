@@ -1,7 +1,7 @@
 {
     "type": "process",
     "name": "Nose - tesla-xmas",
-    "inherits": "0.16mm Optimal @Elegoo CC 0.4 nozzle",
+    "inherits": "0.12mm Fine @Elegoo CC 0.4 nozzle",
     "from": "User",
     "instantiation": "true",
     "version": "1.0.0.0",
@@ -14,11 +14,13 @@
     "seam_position": "back",
     "initial_layer_speed": "30",
     "initial_layer_infill_speed": "40",
-    "layer_height": "0.16",
+    "layer_height": "0.12",
     "wall_loops": "3",
-    "top_shell_layers": "6",
+    "top_shell_layers": "8",
     "sparse_infill_density": "15%",
     "sparse_infill_pattern": "gyroid",
+    "top_surface_pattern": "concentric",
     "enable_support": "0",
-    "brim_type": "no_brim"
+    "brim_type": "no_brim",
+    "outer_wall_speed": "60"
 }

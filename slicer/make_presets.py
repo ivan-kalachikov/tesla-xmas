@@ -54,9 +54,12 @@ PROCESS = {
         "enable_support": "0", "brim_type": "outer_only", "brim_width": "3", "brim_object_gap": "0.1",
         "elefant_foot_compensation": "0.1", "outer_wall_speed": "60", "inner_wall_speed": "80",
     }),
-    "Nose": ("0.16mm Optimal @Elegoo CC 0.4 nozzle", {
-        "layer_height": "0.16", "wall_loops": "3", "top_shell_layers": "6", "sparse_infill_density": "15%",
-        "sparse_infill_pattern": "gyroid", "enable_support": "0", "brim_type": "no_brim",
+    # Nose: thin layers and concentric top skins so the terraces near the top of the dome stay small and round.
+    # For the smoothest top also use the slicer's variable layer height (adaptive) on the object, see README.
+    "Nose": ("0.12mm Fine @Elegoo CC 0.4 nozzle", {
+        "layer_height": "0.12", "wall_loops": "3", "top_shell_layers": "8", "sparse_infill_density": "15%",
+        "sparse_infill_pattern": "gyroid", "top_surface_pattern": "concentric",
+        "enable_support": "0", "brim_type": "no_brim", "outer_wall_speed": "60",
     }),
     "Templates": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
         "layer_height": "0.2", "wall_loops": "2", "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic",

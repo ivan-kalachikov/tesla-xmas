@@ -51,7 +51,7 @@ for the spool.
 | `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 3 | 100 % (solid, monotonic) | 40 / 50 | normal snug, build plate only, 30°, 3 dense interface layers | — |
 | `letters_*` (PLA) | Letters | 0.16mm Optimal | 0.16 | 3 | 100 % | 80 / stock | none | — (ironing on top) |
 | `pin` (PETG) | Pin | 0.12mm Fine | 0.12 | 4 | 100 % | 60 / 80 | none | 3 mm |
-| `nose` | Nose | 0.16mm Optimal | 0.16 | 3 | 15 % gyroid | stock | none | — |
+| `nose` | Nose | 0.12mm Fine | 0.12 (adaptive, see below) | 3 | 15 % gyroid, concentric top | 60 / stock | none | — |
 | `template_*` | Templates | 0.20mm Standard | 0.20 | 2 | 100 % | stock | none | — |
 
 Parents are the "… @Elegoo CC 0.4 nozzle" system presets. All presets: first layer at 30 mm/s (infill 40 mm/s), Arachne walls, seam at the back,
@@ -75,6 +75,11 @@ Notes:
   support: the groove ceilings are 45° cones and the pin hole is a teardrop.
 - **Letters.** Flat side down, the ironed top is the visible face. Each letter is a separate body in one file;
   it loads as one object, that is fine.
+- **Nose.** A dome steps most near its top, where the surface is almost flat. For a smooth top use variable
+  layer height on the object: select the nose, *Variable layer height* (toolbar or right-click), *Adaptive*
+  with quality ~0.7–0.8, then *Smooth*. The sides print thicker, the top goes down to ~0.08 mm. It is stored in
+  the project, not in the preset. If the nose is painted: sand 240 → 400, filler primer, then colour and clear
+  coat, and the steps disappear completely.
 - **Pin.** Clear PETG, not PLA: the split snap end has to flex, PLA can crack there. Flat side down, three on one plate.
   Squeeze the two barbs together and push the pin in from the rear; they spring open in front of the pedestal. After printing, check it slides through the base and plug
   holes; if tight, run a 4.5 mm drill through the holes.
