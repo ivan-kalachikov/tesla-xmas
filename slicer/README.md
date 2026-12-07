@@ -7,6 +7,9 @@ one shows its parent and that the values below are there.
 
 Import: *File → Import → Import Configs…*, select all the `.json` files in `process/` and `filament/`.
 They show up under *User presets* as "… - tesla-xmas".
+The option names and values were checked against OrcaSlicer's source (`PrintConfig.cpp`). If a preset does not
+show up after import, your slicer has no system preset with the parent's name (it skips such presets silently):
+select the parent preset by hand and set the values from the tables below.
 
 ## Filament
 
@@ -39,7 +42,7 @@ decor off before spring: a dark car in summer sun goes past 60 °C.
 | Part | Preset | Parent | Layer | Walls | Infill | Speed (outer / inner) | Supports | Brim |
 |---|---|---|---|---|---|---|---|---|
 | `antler_R/L` (PLA) | Antler | 0.20mm Standard | 0.20 | 8 | 25 % gyroid | 100 / 150 | tree, also on the part, 40°, gap 0.2 | 10 mm |
-| `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 3 | 100 % monotonic | 40 / 50 | normal snug, build plate only, 30°, 3 dense interface layers | — |
+| `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 3 | 100 % (solid, monotonic) | 40 / 50 | normal snug, build plate only, 30°, 3 dense interface layers | — |
 | `letters_*` (PLA) | Letters | 0.16mm Optimal | 0.16 | 3 | 100 % | 80 / stock | none | — (ironing on top) |
 | `pin` (PETG) | Pin | 0.12mm Fine | 0.12 | 4 | 100 % | 60 / 80 | none | 3 mm |
 | `nose` | Nose | 0.16mm Optimal | 0.16 | 3 | 15 % gyroid | stock | none | — |

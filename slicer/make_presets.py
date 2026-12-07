@@ -7,7 +7,7 @@ import json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRINTER = "Elegoo Centauri Carbon 0.4 nozzle"
-VERSION = "2.3.0.0"
+VERSION = "1.0.0.0"   # user presets must carry a parseable version
 TAG = " - tesla-xmas"
 
 common = {"enable_prime_tower": "0", "wall_generator": "arachne", "seam_position": "back"}
@@ -31,8 +31,8 @@ PROCESS = {
     # a dense interface keeps that face smooth.
     "Base (clear)": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
         "layer_height": "0.2", "wall_loops": "3", "top_shell_layers": "5", "bottom_shell_layers": "5",
-        "sparse_infill_density": "100%", "sparse_infill_pattern": "zig-zag",
-        "top_surface_pattern": "monotonic", "bottom_surface_pattern": "monotonic", "internal_solid_infill_pattern": "monotonic",
+        "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic",
+        "top_surface_pattern": "monotonic", "bottom_surface_pattern": "monotonic",
         "enable_support": "1", "support_type": "normal(auto)", "support_style": "snug",
         "support_on_build_plate_only": "1", "support_threshold_angle": "30",
         "support_top_z_distance": "0.2", "support_interface_top_layers": "3", "support_interface_spacing": "0",
@@ -42,13 +42,13 @@ PROCESS = {
     }),
     "Letters": ("0.16mm Optimal @Elegoo CC 0.4 nozzle", {
         "layer_height": "0.16", "wall_loops": "3", "top_shell_layers": "5", "bottom_shell_layers": "4",
-        "sparse_infill_density": "100%", "sparse_infill_pattern": "zig-zag", "top_surface_pattern": "monotonicline",
+        "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic", "top_surface_pattern": "monotonicline",
         "enable_support": "0", "brim_type": "no_brim", "ironing_type": "top",
         "elefant_foot_compensation": "0.15", "outer_wall_speed": "80",
     }),
     # Pin: lies on its flat, so the layers run along it and the snap arms bend without splitting.
     "Pin": ("0.12mm Fine @Elegoo CC 0.4 nozzle", {
-        "layer_height": "0.12", "wall_loops": "4", "sparse_infill_density": "100%", "sparse_infill_pattern": "zig-zag",
+        "layer_height": "0.12", "wall_loops": "4", "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic",
         "enable_support": "0", "brim_type": "outer_only", "brim_width": "3", "brim_object_gap": "0.1",
         "elefant_foot_compensation": "0.1", "outer_wall_speed": "60", "inner_wall_speed": "80",
     }),
@@ -57,7 +57,7 @@ PROCESS = {
         "sparse_infill_pattern": "gyroid", "enable_support": "0", "brim_type": "no_brim",
     }),
     "Templates": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
-        "layer_height": "0.2", "wall_loops": "2", "sparse_infill_density": "100%", "sparse_infill_pattern": "zig-zag",
+        "layer_height": "0.2", "wall_loops": "2", "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic",
         "enable_support": "0", "brim_type": "no_brim",
     }),
 }

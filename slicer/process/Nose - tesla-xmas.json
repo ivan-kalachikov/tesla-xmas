@@ -4,7 +4,7 @@
     "inherits": "0.16mm Optimal @Elegoo CC 0.4 nozzle",
     "from": "User",
     "instantiation": "true",
-    "version": "2.3.0.0",
+    "version": "1.0.0.0",
     "compatible_printers": [
         "Elegoo Centauri Carbon 0.4 nozzle"
     ],

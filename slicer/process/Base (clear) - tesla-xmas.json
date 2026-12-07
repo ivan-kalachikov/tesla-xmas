@@ -4,7 +4,7 @@
     "inherits": "0.20mm Standard @Elegoo CC 0.4 nozzle",
     "from": "User",
     "instantiation": "true",
-    "version": "2.3.0.0",
+    "version": "1.0.0.0",
     "compatible_printers": [
         "Elegoo Centauri Carbon 0.4 nozzle"
     ],
@@ -17,10 +17,9 @@
     "top_shell_layers": "5",
     "bottom_shell_layers": "5",
     "sparse_infill_density": "100%",
-    "sparse_infill_pattern": "zig-zag",
+    "internal_solid_infill_pattern": "monotonic",
     "top_surface_pattern": "monotonic",
     "bottom_surface_pattern": "monotonic",
-    "internal_solid_infill_pattern": "monotonic",
     "enable_support": "1",
     "support_type": "normal(auto)",
     "support_style": "snug",
