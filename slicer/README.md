@@ -55,12 +55,17 @@ Notes:
   old diagonal pose) and keeps the plug almost upright. 1.5 mm is cut off the low side of the plug end so it
   stands on a flat foot of ~220 mm²; the cut stays >1 mm clear of the lugs and the pin hole. Keep the brim,
   and do not let the slicer re-orient or "lay flat" the part.
+  The bayonet end is shaped to print without support: lug undersides at 50°, the seat under the burr is a 50°
+  cone, the pin hole is a teardrop pointing up. Supports are needed only for the antler itself and the bit of
+  the plug end next to the foot.
   8 walls instead of 100 % infill: every branch thinner than ~7 mm comes out solid anyway, and the Ø20 plug keeps
   about 85 % of the bending strength of a solid one; PLA layers bond better than PETG, so the margin against the
   worst gust estimate is at least the 2–3× worked out for PETG.
 - **Base.** The underside is concave (it follows the windscreen, up to 0.8 mm deep, see `../stl/base_underside.png`),
-  the rim sits on the bed and the support only fills the shallow middle.
+  the rim sits on the bed and the support only fills the shallow middle. Inside the pedestal nothing needs
+  support: the groove ceilings are 45° cones and the pin hole is a teardrop.
 - **Letters.** Flat side down, the ironed top is the visible face. Each letter is a separate body in one file;
   it loads as one object, that is fine.
-- **Pin.** Clear PETG, not PLA: the split snap end has to flex, PLA can crack there. Flat side down, three on one plate. After printing, check it slides through the base and plug
+- **Pin.** Clear PETG, not PLA: the split snap end has to flex, PLA can crack there. Flat side down, three on one plate.
+  Squeeze the two barbs together and push the pin in from the rear; they spring open in front of the pedestal. After printing, check it slides through the base and plug
   holes; if tight, run a 4.5 mm drill through the holes.

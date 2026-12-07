@@ -13,8 +13,11 @@ Slicer and filament presets for each part: `../slicer`.
 | `template_left.stl`, `template_right.stl` | 1 each | any plastic, 1.6 mm |
 | `preview_assembly_R.stl` | — | do not print: right antler on its base, as mounted |
 
+Fit and print checks: `python3 ../stlgen/verify.py` (bayonet: no overlap locked, while lowering and turning,
+0.25 mm lift play; pin: squeezed it passes the holes, released the barbs catch; overhangs in the print pose).
+
 All printed, no metal or rubber. Assembly: put the antler's lugs into the pedestal slots, push down, turn 30°
-to the stop (right one clockwise seen from above, left one counter-clockwise), then push the pin from the rear
+to the stop (right one clockwise seen from above, left one counter-clockwise), then squeeze the barbs of the pin together and push it from the rear
 through the pedestal and the plug until it clicks. If the pin hole is tight, run a 4.5 mm drill through it.
 
 Letters: NA and AL are 68 mm tall, just under the T (74 mm in the 82 × 82 mm badge, the arc above it included).

@@ -28,7 +28,10 @@ GLASS = (-1.69255e-04, 2.68127e-05, -1.14958e-04, 5.42477e-03, -6.17911e-03)
 # ---------------------------------------------------------------- bayonet dimensions (base frame, z from glass)
 DROP_A, DROP_B, DROP_CX = 70.0, 50.0, -8.0   # drop: 140 x 100 ellipse, centre 8 mm behind the pedestal
 DROP_H, DROP_EDGE, DROP_TAPER = 8.0, 1.2, 8.0
-Z_TOP = 20.0                                  # pedestal top face (burr rests here)
+Z_TOP = 20.0                                  # pedestal top face, outer edge
+SEAT_R = 16.0                                 # seat cone: burr underside and pedestal top, z = (SEAT_R - r) * SEAT_K
+SEAT_K = math.tan(math.radians(50))           # 50 deg: still >= 43 deg on the low side of the 7 deg print lean
+# (the burr centres itself on the cone, and its underside prints without support)
 PED_R = 18.0                                  # pedestal top radius
 BORE_R = 10.25                                # plug is r 10.0
 PLUG_R, PLUG_LEN = 10.0, 12.0
@@ -36,10 +39,15 @@ LUG_R, LUG_W, LUG_H0, LUG_H1 = 13.0, 6.0, -9.0, -5.0   # lugs: radius, width, fr
 SLOT_R, SLOT_W = 13.5, 6.8
 TWIST = 30.0                                  # degrees; right side locks clockwise seen from above
 LOCK_ANG = 90.0                               # lugs sit across the car (+/- y) when locked
-G0, G1 = Z_TOP + LUG_H0 - 0.4, Z_TOP + LUG_H1 + 0.15
+LUG_BEV = 50.0                                # lug underside rises outwards at 50 deg: prints without support
+G_CL = 0.25                                   # vertical play between the lug top and the groove ceiling
+# Lug top and groove ceiling are 45 deg cones (rising towards the axis): the ceiling then prints without
+# support or sag, and the lug's root gets taller. The pull of the wind loads cone on cone.
+G0 = Z_TOP + LUG_H0 - 0.4                     # groove floor
 # locking pin: printed, goes fore-aft through the pedestal and the plug once the antler is turned home
 PIN_Z = 13.0                                  # pin axis height in the base frame (plug: h = PIN_Z - Z_TOP)
 PIN_R, PIN_HOLE_R, PIN_FLAT = 2.0, 2.2, 1.6   # D-shaft r 2.0 with a flat 1.6 below the axis (prints flat)
+PIN_SPLIT_W, PIN_SPLIT_L, PIN_SQUEEZE = 1.6, 14.0, 0.7   # split end: slot width, length; arm travel when squeezed
 
 SEG = 96
 
@@ -74,8 +82,34 @@ def box_at_angle(r0, r1, w, z0, z1, ang):
     return b.rotate((0, 0, ang))
 
 
+def rib(profile, w, ang):
+    """(r, z) profile extruded w wide (tangentially), centred on the radial direction at angle ang (deg)."""
+    return CrossSection([profile]).extrude(w).translate((0, 0, -w / 2)).rotate((90, 0, 0)).rotate((0, 0, ang))
+
+
+def ring_sector(profile, a0, a1):
+    """(r, z) profile revolved from angle a0 to a1 (deg)."""
+    return Manifold.revolve(CrossSection([profile]), SEG, a1 - a0).rotate((0, 0, a0))
+
+
+def lug_profile():
+    h = LUG_R - PLUG_R
+    return [(PLUG_R - .5, LUG_H0), (PLUG_R, LUG_H0), (LUG_R, LUG_H0 + h * math.tan(math.radians(LUG_BEV))),
+            (LUG_R, LUG_H1), (PLUG_R, LUG_H1 + h), (PLUG_R - .5, LUG_H1 + h)]
+
+
+def groove_ceiling(r):
+    """Groove ceiling height (base frame) at radius r: the lug top cone, G_CL higher."""
+    return Z_TOP + LUG_H1 + G_CL + (LUG_R - r)
+
+
 def save(mf, name):
     tm = to_tm(mf)
+    # STL stores float32: snap, merge and drop the slivers that collapse to zero area, so slicers see a clean mesh
+    tm.vertices = np.asarray(tm.vertices, np.float32).astype(np.float64)
+    tm.merge_vertices()
+    tm.update_faces(tm.nondegenerate_faces(height=1e-7))
+    tm.remove_unreferenced_vertices()
     tm.export(os.path.join(OUT, name))
     e = tm.extents
     print(f'{name:28s} {e[0]:6.1f} x {e[1]:6.1f} x {e[2]:6.1f} mm   {tm.volume / 1000:6.1f} cm3  watertight={tm.is_watertight}')
@@ -101,7 +135,7 @@ def antler_right():
 
     L = frame_matrix(np.array([1.0, 0, 0]), N_A)       # plug frame inside the antler frame
     rng = np.random.default_rng(7)
-    burr = revolve([(0, 0), (15.5, 0), (16.8, .8), (17.3, 2.0), (17.2, 3.2), (16.4, 4.4), (14.5, 5.6), (11.5, 7.0), (9.0, 8.5), (0, 8.5)])
+    burr = revolve([(0, 0), (SEAT_R, 0), (16.6, .8), (17.3, 2.0), (17.2, 3.2), (16.4, 4.4), (14.5, 5.6), (11.5, 7.0), (9.0, 8.5), (0, 8.5)])
     pearls = []
     for i in range(26):   # bumpy coronet
         t = 2 * math.pi * i / 26 + rng.uniform(-.08, .08)
@@ -109,18 +143,21 @@ def antler_right():
         pearls.append(Manifold.sphere(rad, 20).translate((r * math.cos(t), r * math.sin(t), z)))
     burr = Manifold.batch_boolean([burr] + pearls, OpType_add())
     plug = revolve([(0, -PLUG_LEN), (PLUG_R - 1, -PLUG_LEN), (PLUG_R, -PLUG_LEN + 1), (PLUG_R, .5), (0, .5)])
-    lugs = [box_at_angle(PLUG_R - .5, LUG_R, LUG_W, LUG_H0, LUG_H1, LOCK_ANG + k * 180) for k in (0, 1)]
+    top = revolve([(0, LUG_H0 - 1), (LUG_R + 1, LUG_H0 - 1), (LUG_R + 1, LUG_H1 - 1), (0, LUG_H1 + LUG_R)])   # true cone, as the groove
+    lugs = [rib(lug_profile(), LUG_W, LOCK_ANG + k * 180) ^ top for k in (0, 1)]
     mount = Manifold.batch_boolean([burr, plug] + lugs, OpType_add())
-    hole = x_hole(PIN_HOLE_R, PIN_Z - Z_TOP, 2 * PLUG_R + 4, teardrop=False)
-    return ant + (mount - hole).transform(L[:3, :])
+    up = L[:3, :3].T @ (ANTLER_UP / np.linalg.norm(ANTLER_UP))           # print 'up' in the plug frame
+    hole = x_hole(PIN_HOLE_R, PIN_Z - Z_TOP, 2 * PLUG_R + 4, tilt=math.degrees(math.atan2(-up[1], up[2])))
+    seat = revolve([(PLUG_R, -.01), (SEAT_R + .01, -.01), (PLUG_R, (SEAT_R - PLUG_R) * SEAT_K)])   # hollow under the seat cone
+    return (ant + mount.transform(L[:3, :])) - (hole + seat).transform(L[:3, :])
 
 
-def x_hole(r, zc, length, teardrop=True):
-    """Hole along x through zc; teardrop (point up) prints without support."""
-    c = Manifold.cylinder(length, r, r, 48).rotate((0, 90, 0)).translate((-length / 2, 0, zc))
+def x_hole(r, zc, length, teardrop=True, tilt=0.0):
+    """Hole along x at height zc; the teardrop tip (for printing) points to +z turned by tilt deg about x."""
+    c = Manifold.cylinder(length, r, r, 48).rotate((0, 90, 0)).translate((-length / 2, 0, 0))
     if teardrop:
-        c = Manifold.batch_hull([c, Manifold.cylinder(length, .01, .01, 8).rotate((0, 90, 0)).translate((-length / 2, 0, zc + r * 1.42))])
-    return c
+        c = Manifold.batch_hull([c, Manifold.cylinder(length, .01, .01, 8).rotate((0, 90, 0)).translate((-length / 2, 0, r * 1.42))])
+    return c.rotate((tilt, 0, 0)).translate((0, 0, zc))
 
 
 def OpType_add():
@@ -154,9 +191,11 @@ def plug_down(mf, up, bed=252.0):
     _, Rm, e = best
     assert e.max() <= bed, ('antler does not fit the bed', e)
     M = np.eye(4); M[:3, :3] = Rm
+    lo, hi = np.asarray(mf.transform(M[:3, :]).bounding_box()).reshape(2, 3)
+    M[:3, 3] = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])          # centred, standing on z = 0
     # The tilted plug end only touches the bed on an edge: cut 1.5 mm off its low side, a flat foot of ~220 mm2
     # for the brim to hold. The cut stays >1 mm below the lugs and the pin hole (2.6 / 2.8 mm up on that side).
-    return on_bed(on_bed(mf.transform(M[:3, :])).trim_by_plane((0, 0, 1), FOOT_CUT)), e
+    return mf.transform(M[:3, :]).trim_by_plane((0, 0, 1), FOOT_CUT).translate((0, 0, -FOOT_CUT)), e, M
 
 
 # ================================================================ base (drop + pedestal + bayonet)
@@ -215,15 +254,16 @@ def base_right():
     prof = [(0, zj)]
     for z in np.linspace(zj, Z_TOP - .8, 24):
         prof.append((ped_radius(z), z))
-    prof += [(PED_R - .2, Z_TOP - .3), (PED_R - .8, Z_TOP), (0, Z_TOP)]
+    prof += [(PED_R - .2, Z_TOP - .3), (PED_R - .8, Z_TOP), (SEAT_R, Z_TOP), (BORE_R - .5, Z_TOP + (SEAT_R - BORE_R + .5) * SEAT_K), (0, Z_TOP + (SEAT_R - BORE_R + .5) * SEAT_K)]
     ped = revolve(prof)
     body = drop + ped
-    cut = [Manifold.cylinder(Z_TOP + 1 - (Z_TOP - PLUG_LEN - .8), BORE_R, BORE_R, SEG).translate((0, 0, Z_TOP - PLUG_LEN - .8))]
+    cut = [Manifold.cylinder(Z_TOP + SEAT_R - (Z_TOP - PLUG_LEN - .8), BORE_R, BORE_R, SEG).translate((0, 0, Z_TOP - PLUG_LEN - .8))]
     entry = LOCK_ANG + TWIST
     hw = math.degrees(math.asin((SLOT_W / 2) / BORE_R)) + 1.0   # lug half-width as an angle at the bore, + play
     for k in (0, 180):
-        cut.append(box_at_angle(BORE_R - .5, SLOT_R, SLOT_W, G0, Z_TOP + 1, entry + k))                     # entry slot
-        cut.append(sector(BORE_R - .5, SLOT_R, LOCK_ANG + k - hw, entry + k + hw).extrude(G1 - G0).translate((0, 0, G0)))  # twist groove
+        cut.append(box_at_angle(BORE_R - .5, SLOT_R, SLOT_W, G0, Z_TOP + SEAT_R, entry + k))                     # entry slot
+        groove = [(BORE_R - .5, G0), (SLOT_R, G0), (SLOT_R, groove_ceiling(SLOT_R)), (BORE_R - .5, groove_ceiling(BORE_R - .5))]
+        cut.append(ring_sector(groove, LOCK_ANG + k - hw, entry + k + hw))                                   # twist groove
     cut.append(x_hole(PIN_HOLE_R, PIN_Z, 2 * PED_R + 30))      # locking pin, fore-aft
     from manifold3d import OpType
     return body - Manifold.batch_boolean(cut, OpType.Add)
@@ -246,24 +286,30 @@ def ped_radius(z):
     return PED_R + 7.0 * math.exp(-max(z - DROP_H + .5, 0) / 2.6)
 
 
-def pin():
+def pin(squeeze=0.0):
     """Locking pin, printed flat on its D-flat: pull ring at the rear, split snap end with barbs at the front.
-    Built in the base frame (axis along x at z = 0); returned resting on the bed."""
+    Built in the base frame (axis along x at z = 0); returned resting on the bed.
+    The barbs are a circle of the hole's size shifted outwards by PIN_SQUEEZE: squeezed together they fit the
+    hole, released they overlap its edge by ~0.6 mm. squeeze: arm travel, only for the fit check."""
     from manifold3d import OpType
-    half = ped_radius(PIN_Z)                  # pedestal half-width at the pin
     x0 = -(ped_radius(PIN_Z - PIN_FLAT) + .3)      # head and barbs clear the flare of the pedestal
     x1 = -x0 + 4.0
     h = PIN_R + PIN_FLAT
-    shaft = Manifold.cylinder(x1 - x0, PIN_R, PIN_R, 48).rotate((0, 90, 0)).translate((x0, 0, 0))
-    shaft = shaft ^ Manifold.cube((x1 - x0 + 2, 10, h)).translate((x0 - 1, -5, -PIN_FLAT))
-    shaft = shaft - Manifold.cube((13.0, 1.2, 10)).translate((x1 - 12.0, -.6, -5))     # split end
-    barbs = []
-    for sg in (1, -1):   # lead-in ramp to the tip, square catch 0.3 mm outside the pedestal
-        b = CrossSection([[(-x0, 0), (x1 - .3, 0), (-x0, .7)]]).extrude(h).translate((0, PIN_R - .05, -PIN_FLAT))
-        barbs.append(b if sg > 0 else b.mirror((0, 1, 0)))
+    flat = lambda m: m ^ Manifold.cube((200, 20, h)).translate((-100, -10, -PIN_FLAT))
+    rod = lambda r, xa, xb: Manifold.cylinder(xb - xa, r, r, 64).rotate((0, 90, 0)).translate((xa, 0, 0))
+    xs = x1 - PIN_SPLIT_L                            # root of the split arms
+    body = flat(rod(PIN_R, x0, xs))
+    arms = []
+    for sg in (1, -1):
+        side = Manifold.cube((40, 10, 20)).translate((xs - 1, PIN_SPLIT_W / 2 if sg > 0 else -10 - PIN_SPLIT_W / 2, -10))
+        arm = flat(rod(PIN_R, xs - .01, x1)) ^ side
+        catch = flat(rod(PIN_HOLE_R - .1, -x0, -x0 + .01).translate((0, sg * PIN_SQUEEZE, 0))) ^ side
+        tip = flat(rod(PIN_R, x1 - .31, x1 - .3)) ^ side
+        arm = arm + Manifold.batch_hull([catch, tip])
+        arms.append(arm.translate((0, -sg * squeeze, 0)))
     head = Manifold.cube((3.0, 12.0, h)).translate((x0 - 3.0, -6.0, -PIN_FLAT))
     ring = (Manifold.cylinder(h, 6.0, 6.0, 48) - Manifold.cylinder(h, 3.5, 3.5, 48)).translate((x0 - 8.5, 0, -PIN_FLAT))
-    return Manifold.batch_boolean([shaft, head, ring] + barbs, OpType.Add)
+    return Manifold.batch_boolean([body, head, ring] + arms, OpType.Add)
 
 
 # ================================================================ nose
@@ -358,6 +404,10 @@ def letters_and_templates():
         # centre mark: notch at x = 0 on the top and bottom edges
         for yy in (plate.bounds[3], plate.bounds[1]):
             tpl = tpl.difference(Polygon([(-2.5, yy), (2.5, yy), (0, yy - 4 if yy > 0 else yy + 4)]))
+        if tpl.geom_type == 'MultiPolygon':   # drop the loose letter counters (inside of A, e ...): they would fall out
+            parts = sorted(tpl.geoms, key=lambda g: -g.area)
+            print(f'   template_{side}: dropped {len(parts) - 1} loose counters ({sum(g.area for g in parts[1:]):.0f} mm2)')
+            tpl = parts[0]
         out['template_' + side] = cs_from_shapely(tpl).extrude(TPL_T)
     return out
 
@@ -371,7 +421,7 @@ def main():
         ar = antler_right()
         al = ar.mirror((0, 0, 1))
         for nm, mf, up in (('antler_R', ar, ANTLER_UP), ('antler_L', al, ANTLER_UP * (1, 1, -1))):
-            placed, e = plug_down(mf, up)
+            placed, e, _ = plug_down(mf, up)
             print(nm, 'print box', np.round(e, 1))
             save(placed, nm + '.stl')
         # not for printing: right antler locked on its base, as on the car (base frame, glass ~ z=0)
