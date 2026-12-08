@@ -6,7 +6,7 @@ Slicer and filament presets for each part: `../slicer`.
 | File | Qty | Printing |
 |---|---|---|
 | `antler_R.stl`, `antler_L.stl` | 1 each | white PLA, as placed in the file: standing on a flat foot on the plug end, leaning 7° (249 × 249 × 249 mm); tree supports, brim, 8 walls + 25% gyroid |
-| `base_R.stl`, `base_L.stl` | 1 each | clear PETG, sandwich (6 walls, 40% gyroid), the stump solid; the underside is concave to match the glass (up to 0.8 mm, see `base_underside.png`): supports from the build plate only, with interface |
+| `base_R.stl`, `base_L.stl` | 1 each | clear PETG, sandwich (4 walls, 25% gyroid), the stump solid; the underside is concave to match the glass (up to 0.8 mm, see `base_underside.png`): supports from the build plate only, with interface |
 | `pin.stl` | 3 | locking pin, clear PETG (the snap arms need to flex; PLA can crack), flat side down (one spare) |
 | `nose.stl` | 1 | Ø90 ball cut 12.9 mm below the centre (64 %): 58 mm tall, base Ø86; flat side down, no support. On the car: centred, base top edge ~12 mm below the bumper's upper crease |
 | `letters_NA.stl`, `letters_AL.stl`, `letters_Feliz.stl` | 1 | white PLA, 2.6 mm, each letter a separate part, flat side down |

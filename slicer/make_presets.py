@@ -29,22 +29,22 @@ PROCESS = {
         "brim_type": "outer_only", "brim_width": "10", "brim_object_gap": "0",
         "outer_wall_speed": "100", "inner_wall_speed": "150",
     }),
-    # Base: sandwich. 6 walls (2.7 mm) and 6 top/bottom layers (1.2 mm) around a 40 % gyroid core in the drop.
+    # Base: sandwich. 4 walls (1.8 mm) and 6 top/bottom layers (1.2 mm) around a 25 % gyroid core in the drop.
     # Pedestal ("stump") solid: the minimum sparse infill threshold turns every infill region under 1500 mm2 into
-    # solid infill. Above the drop (z > 9 mm) the pedestal's infill region is <= ~750 mm2, the drop's >= 6000 mm2,
+    # solid infill. Above the drop (z > 9 mm) the pedestal's infill region is < ~1300 mm2, the drop's >= 6000 mm2,
     # so the whole stump and the bayonet around it print solid, the drop as a sandwich.
     # Visible faces (outer wall, top) slow for looks, the core at normal speed.
     # Supports only under the concave underside, a dense interface keeps that face smooth.
     "Base (clear)": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
-        "layer_height": "0.2", "wall_loops": "6", "top_shell_layers": "6", "bottom_shell_layers": "6",
-        "sparse_infill_density": "40%", "sparse_infill_pattern": "gyroid", "minimum_sparse_infill_area": "1500",
+        "layer_height": "0.2", "wall_loops": "4", "top_shell_layers": "6", "bottom_shell_layers": "6",
+        "sparse_infill_density": "25%", "sparse_infill_pattern": "gyroid", "minimum_sparse_infill_area": "1500",
         "internal_solid_infill_pattern": "monotonic",
         "top_surface_pattern": "monotonic", "bottom_surface_pattern": "monotonic",
         "enable_support": "1", "support_type": "normal(auto)", "support_style": "snug",
         "support_on_build_plate_only": "1", "support_threshold_angle": "30",
         "support_top_z_distance": "0.2", "support_interface_top_layers": "3", "support_interface_spacing": "0",
         "brim_type": "no_brim",
-        "outer_wall_speed": "50", "inner_wall_speed": "100", "internal_solid_infill_speed": "150",
+        "outer_wall_speed": "50", "inner_wall_speed": "150", "internal_solid_infill_speed": "150",
         "sparse_infill_speed": "150", "top_surface_speed": "50",
     }),
     "Letters": ("0.16mm Optimal @Elegoo CC 0.4 nozzle", {
@@ -93,7 +93,7 @@ FILAMENT = {
         "textured_plate_temp": ["75"], "textured_plate_temp_initial_layer": ["75"],
         "fan_min_speed": ["0"], "fan_max_speed": ["20"], "overhang_fan_speed": ["60"],
         "close_fan_the_first_x_layers": ["3"], "slow_down_layer_time": ["6"],
-        "filament_max_volumetric_speed": ["11"],
+        "filament_max_volumetric_speed": ["15"],
     }),
 }
 
