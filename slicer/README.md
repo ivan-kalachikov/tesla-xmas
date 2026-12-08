@@ -19,7 +19,7 @@ are **PETG**.
 | Preset | Parent | Nozzle (1st layer) | Bed | Fan | Max flow |
 |---|---|---|---|---|---|
 | PLA White - tesla-xmas | Elegoo PLA @ECC | 220 °C (225) | 60 °C | off 3 layers, then 60–100 %, overhangs 100 % | stock |
-| PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (first layer too) | 75 °C | 0–20 %, overhangs 60 % | 15 mm³/s |
+| PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (first layer too) | 75 °C | 0–20 %, overhangs 60 %, support interface 100 %, off on layer 1 only | 15 mm³/s |
 
 - **PLA White** is the stock Elegoo profile, about 10 °C hotter for better layer bonding: the antler stands on its
   plug, so its layers run across the plug. If your spool is PLA+ or Rapid PLA+, change the parent to
@@ -54,7 +54,7 @@ The offset is a printer setting, not a preset: set it back for PLA.
 | Part | Preset | Parent | Layer | Walls | Infill | Speed (outer / inner) | Supports | Brim |
 |---|---|---|---|---|---|---|---|---|
 | `antler_R/L` (PLA) | Antler | 0.20mm Standard | 0.20 | 8 | 25 % gyroid | 100 / 150 | tree, also on the part, 40°, gap 0.2 | 10 mm |
-| `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 4 | 25 % gyroid sandwich, stump solid (threshold 1500 mm²) | 50 / 150, core 150 (max 15 mm³/s) | normal snug, build plate only, 30°, 3 dense interface layers | — |
+| `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 4 | 25 % gyroid sandwich, stump solid (threshold 1500 mm²) | 50 / 150, core 150 (max 15 mm³/s) | normal snug, build plate only, 30°, 3 interface layers (spacing 0.5, fan 100 %) | — |
 | `letters_*` (PLA) | Letters | 0.16mm Optimal | 0.16 | 3 | 100 % | 80 / stock | none | — (ironing on top) |
 | `pin` (PETG) | Pin | 0.12mm Fine | 0.12 | 4 | 100 % | 60 / 80 | none | 3 mm |
 | `nose` | Nose | 0.12mm Fine | 0.12 (adaptive, see below) | 3 | 15 % gyroid, concentric top | 60 / stock | none | — |
@@ -77,7 +77,10 @@ Notes:
   about 85 % of the bending strength of a solid one; PLA layers bond better than PETG, so the margin against the
   worst gust estimate is at least the 2–3× worked out for PETG.
 - **Base.** The underside is concave (it follows the windscreen, up to 0.8 mm deep, see `../stl/base_underside.png`),
-  the rim sits on the bed and the support only fills the shallow middle. Only the visible faces are slow.
+  the rim sits on the bed and the support only fills the shallow middle. The support is only 1–3 layers thin; it comes
+  off because of the 0.2 mm gap above it, interface lines 0.5 mm apart (half the contact) and the fan at 100 % on
+  the interface, so the part lands on already cold plastic. Let the plate cool fully, peel the base off: the thin support
+  sheet either stays on the plate or peels off the base from one end with a thin spatula. Sand the crumbs with 240. Only the visible faces are slow.
   The drop is a sandwich: 4 walls (1.8 mm) and 6 layers (1.2 mm) top and bottom around a 25 % gyroid core
   (two bases ~5 h). The
   stump (pedestal) with the bayonet prints solid: *Minimum sparse infill threshold* = 1500 mm² turns every infill

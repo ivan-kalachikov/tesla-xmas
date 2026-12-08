@@ -34,7 +34,8 @@ PROCESS = {
     # solid infill. Above the drop (z > 9 mm) the pedestal's infill region is < ~1300 mm2, the drop's >= 6000 mm2,
     # so the whole stump and the bayonet around it print solid, the drop as a sandwich.
     # Visible faces (outer wall, top) slow for looks, the core at normal speed.
-    # Supports only under the concave underside, a dense interface keeps that face smooth.
+    # Supports only under the concave underside (<= 0.8 mm high): interface lines 0.5 mm apart, cooled at 100 % (PETG
+    # preset), so the thin support sheet peels off; the face is under the tape, a slightly rough finish does not matter.
     "Base (clear)": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
         "layer_height": "0.2", "wall_loops": "4", "top_shell_layers": "6", "bottom_shell_layers": "6",
         "sparse_infill_density": "25%", "sparse_infill_pattern": "gyroid", "minimum_sparse_infill_area": "1500",
@@ -42,7 +43,7 @@ PROCESS = {
         "top_surface_pattern": "monotonic", "bottom_surface_pattern": "monotonic",
         "enable_support": "1", "support_type": "normal(auto)", "support_style": "snug",
         "support_on_build_plate_only": "1", "support_threshold_angle": "30",
-        "support_top_z_distance": "0.2", "support_interface_top_layers": "3", "support_interface_spacing": "0",
+        "support_top_z_distance": "0.2", "support_interface_top_layers": "3", "support_interface_spacing": "0.5",
         "brim_type": "no_brim",
         "outer_wall_speed": "50", "inner_wall_speed": "150", "internal_solid_infill_speed": "150",
         "sparse_infill_speed": "150", "top_surface_speed": "50",
@@ -92,7 +93,10 @@ FILAMENT = {
         "hot_plate_temp": ["75"], "hot_plate_temp_initial_layer": ["75"],
         "textured_plate_temp": ["75"], "textured_plate_temp_initial_layer": ["75"],
         "fan_min_speed": ["0"], "fan_max_speed": ["20"], "overhang_fan_speed": ["60"],
-        "close_fan_the_first_x_layers": ["3"], "slow_down_layer_time": ["6"],
+        # Fan off only on layer 1: the base's supports sit in layers 1-4, and the interface fan below is ignored
+        # while the fan is held off. Blowing 100 % on the support interface makes it bond weakly to the part.
+        "close_fan_the_first_x_layers": ["1"], "support_material_interface_fan_speed": ["100"],
+        "slow_down_layer_time": ["6"],
         "filament_max_volumetric_speed": ["15"],
     }),
 }
