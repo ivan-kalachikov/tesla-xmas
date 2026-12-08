@@ -29,12 +29,16 @@ PROCESS = {
         "brim_type": "outer_only", "brim_width": "10", "brim_object_gap": "0",
         "outer_wall_speed": "100", "inner_wall_speed": "150",
     }),
-    # Base: solid. Visible faces (outer wall, top) slow and hot for looks; the solid core at normal speed:
-    # 8 mm of solid PETG is frosted anyway, a slow core only cost hours (14 h for two -> ~7 h).
+    # Base: sandwich. 6 walls (2.7 mm) and 6 top/bottom layers (1.2 mm) around a 40 % gyroid core in the drop.
+    # Pedestal ("stump") solid: the minimum sparse infill threshold turns every infill region under 1500 mm2 into
+    # solid infill. Above the drop (z > 9 mm) the pedestal's infill region is <= ~750 mm2, the drop's >= 6000 mm2,
+    # so the whole stump and the bayonet around it print solid, the drop as a sandwich.
+    # Visible faces (outer wall, top) slow for looks, the core at normal speed.
     # Supports only under the concave underside, a dense interface keeps that face smooth.
     "Base (clear)": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
-        "layer_height": "0.2", "wall_loops": "3", "top_shell_layers": "5", "bottom_shell_layers": "5",
-        "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic",
+        "layer_height": "0.2", "wall_loops": "6", "top_shell_layers": "6", "bottom_shell_layers": "6",
+        "sparse_infill_density": "40%", "sparse_infill_pattern": "gyroid", "minimum_sparse_infill_area": "1500",
+        "internal_solid_infill_pattern": "monotonic",
         "top_surface_pattern": "monotonic", "bottom_surface_pattern": "monotonic",
         "enable_support": "1", "support_type": "normal(auto)", "support_style": "snug",
         "support_on_build_plate_only": "1", "support_threshold_angle": "30",
