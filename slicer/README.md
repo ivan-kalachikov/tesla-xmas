@@ -43,6 +43,12 @@ it off) while the walls look fine, the infill is under-extruded: the presets alr
 during the first layer until the lines merge into a smooth sheet. Then run the slicer's flow-rate calibration
 for the spool.
 
+**PETG first layer: the opposite case.** Clear PETG that comes out white, rough and scraped on the first layer
+(tufts, white streaks, the line edges pushed up) has the nozzle too *low*: PETG must not be squashed like PLA,
+the nozzle drags through it. Raise the Z offset: on the Centauri Carbon it went from 0.025 to 0.035 mm and the
+layer turned clear and smooth. Good PETG on the textured plate looks dark and see-through, the lines just touch.
+The offset is a printer setting, not a preset: set it back for PLA.
+
 ## Process
 
 | Part | Preset | Parent | Layer | Walls | Infill | Speed (outer / inner) | Supports | Brim |
