@@ -19,14 +19,14 @@ are **PETG**.
 | Preset | Parent | Nozzle (1st layer) | Bed | Fan | Max flow |
 |---|---|---|---|---|---|
 | PLA White - tesla-xmas | Elegoo PLA @ECC | 220 °C (225) | 60 °C | off 3 layers, then 60–100 %, overhangs 100 % | stock |
-| PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (250) | 75 °C | 0–20 %, overhangs 60 % | 6 mm³/s |
+| PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (250) | 75 °C | 0–20 %, overhangs 60 % | 11 mm³/s |
 
 - **PLA White** is the stock Elegoo profile, about 10 °C hotter for better layer bonding: the antler stands on its
   plug, so its layers run across the plug. If your spool is PLA+ or Rapid PLA+, change the parent to
   "Elegoo PLA+ @ECC" / "Elegoo Rapid PLA+ @ECC" and keep the rest.
 - **Print PLA with the top lid off / door ajar.** In a closed Centauri Carbon a long print warms the chamber,
   PLA softens and the extruder can jam (heat creep). PETG prints with it closed.
-- **PETG Clear** is hotter and slower with almost no fan, so the lines fuse with fewer air gaps. An 8 mm solid
+- **PETG Clear** is hotter with almost no fan, so the lines fuse with fewer air gaps. An 8 mm solid
   part still comes out frosted, not glass-clear; on clear VHB it reads as glass-coloured on the car.
   Dry PETG before printing (65 °C, 4–6 h): wet PETG strings, bubbles and turns cloudy.
 - Flow ratio and pressure advance are the parent's. Run the slicer's flow and pressure-advance calibration for
@@ -48,7 +48,7 @@ for the spool.
 | Part | Preset | Parent | Layer | Walls | Infill | Speed (outer / inner) | Supports | Brim |
 |---|---|---|---|---|---|---|---|---|
 | `antler_R/L` (PLA) | Antler | 0.20mm Standard | 0.20 | 8 | 25 % gyroid | 100 / 150 | tree, also on the part, 40°, gap 0.2 | 10 mm |
-| `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 3 | 100 % (solid, monotonic) | 40 / 50 | normal snug, build plate only, 30°, 3 dense interface layers | — |
+| `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 3 | 100 % (solid, monotonic) | 50 / 100, solid core 150 (max 11 mm³/s) | normal snug, build plate only, 30°, 3 dense interface layers | — |
 | `letters_*` (PLA) | Letters | 0.16mm Optimal | 0.16 | 3 | 100 % | 80 / stock | none | — (ironing on top) |
 | `pin` (PETG) | Pin | 0.12mm Fine | 0.12 | 4 | 100 % | 60 / 80 | none | 3 mm |
 | `nose` | Nose | 0.12mm Fine | 0.12 (adaptive, see below) | 3 | 15 % gyroid, concentric top | 60 / stock | none | — |
@@ -71,7 +71,8 @@ Notes:
   about 85 % of the bending strength of a solid one; PLA layers bond better than PETG, so the margin against the
   worst gust estimate is at least the 2–3× worked out for PETG.
 - **Base.** The underside is concave (it follows the windscreen, up to 0.8 mm deep, see `../stl/base_underside.png`),
-  the rim sits on the bed and the support only fills the shallow middle. Inside the pedestal nothing needs
+  the rim sits on the bed and the support only fills the shallow middle. Only the visible faces are slow; the
+  solid core runs at normal speed (two bases ~7 h instead of 14 h at the first, all-slow version). Inside the pedestal nothing needs
   support: the groove ceilings are 45° cones and the pin hole is a teardrop.
 - **Letters.** Flat side down, the ironed top is the visible face. Each letter is a separate body in one file;
   it loads as one object, that is fine.

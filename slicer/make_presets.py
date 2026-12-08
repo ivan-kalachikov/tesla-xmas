@@ -29,8 +29,9 @@ PROCESS = {
         "brim_type": "outer_only", "brim_width": "10", "brim_object_gap": "0",
         "outer_wall_speed": "100", "inner_wall_speed": "150",
     }),
-    # Base: solid, slow and hot for the clearest result; supports only under the concave underside,
-    # a dense interface keeps that face smooth.
+    # Base: solid. Visible faces (outer wall, top) slow and hot for looks; the solid core at normal speed:
+    # 8 mm of solid PETG is frosted anyway, a slow core only cost hours (14 h for two -> ~7 h).
+    # Supports only under the concave underside, a dense interface keeps that face smooth.
     "Base (clear)": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
         "layer_height": "0.2", "wall_loops": "3", "top_shell_layers": "5", "bottom_shell_layers": "5",
         "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic",
@@ -39,8 +40,8 @@ PROCESS = {
         "support_on_build_plate_only": "1", "support_threshold_angle": "30",
         "support_top_z_distance": "0.2", "support_interface_top_layers": "3", "support_interface_spacing": "0",
         "brim_type": "no_brim",
-        "outer_wall_speed": "40", "inner_wall_speed": "50", "internal_solid_infill_speed": "50",
-        "sparse_infill_speed": "50", "top_surface_speed": "40",
+        "outer_wall_speed": "50", "inner_wall_speed": "100", "internal_solid_infill_speed": "150",
+        "sparse_infill_speed": "150", "top_surface_speed": "50",
     }),
     "Letters": ("0.16mm Optimal @Elegoo CC 0.4 nozzle", {
         "layer_height": "0.16", "wall_loops": "3", "top_shell_layers": "5", "bottom_shell_layers": "4",
@@ -81,14 +82,14 @@ FILAMENT = {
         "close_fan_the_first_x_layers": ["3"], "fan_min_speed": ["60"], "fan_max_speed": ["100"],
         "overhang_fan_speed": ["100"],
     }),
-    # clear: hotter, slower, little fan -> lines fuse with fewer air gaps, more see-through
+    # clear: hotter, little fan -> lines fuse with fewer air gaps, more see-through
     "PETG Clear": ("Elegoo PETG Translucent @ECC", {
         "nozzle_temperature": ["255"], "nozzle_temperature_initial_layer": ["250"],
         "hot_plate_temp": ["75"], "hot_plate_temp_initial_layer": ["75"],
         "textured_plate_temp": ["75"], "textured_plate_temp_initial_layer": ["75"],
         "fan_min_speed": ["0"], "fan_max_speed": ["20"], "overhang_fan_speed": ["60"],
         "close_fan_the_first_x_layers": ["3"], "slow_down_layer_time": ["6"],
-        "filament_max_volumetric_speed": ["6"],
+        "filament_max_volumetric_speed": ["11"],
     }),
 }
 
