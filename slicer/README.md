@@ -19,7 +19,7 @@ are **PETG**.
 | Preset | Parent | Nozzle (1st layer) | Bed | Fan | Max flow |
 |---|---|---|---|---|---|
 | PLA White - tesla-xmas | Elegoo PLA @ECC | 220 °C (225) | 60 °C | off 3 layers, then 60–100 %, overhangs 100 % | stock |
-| PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (250) | 75 °C | 0–20 %, overhangs 60 % | 15 mm³/s |
+| PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (first layer too) | 75 °C | 0–20 %, overhangs 60 % | 15 mm³/s |
 
 - **PLA White** is the stock Elegoo profile, about 10 °C hotter for better layer bonding: the antler stands on its
   plug, so its layers run across the plug. If your spool is PLA+ or Rapid PLA+, change the parent to

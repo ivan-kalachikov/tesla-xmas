@@ -88,7 +88,7 @@ FILAMENT = {
     }),
     # clear: hotter, little fan -> lines fuse with fewer air gaps, more see-through
     "PETG Clear": ("Elegoo PETG Translucent @ECC", {
-        "nozzle_temperature": ["255"], "nozzle_temperature_initial_layer": ["250"],
+        "nozzle_temperature": ["255"], "nozzle_temperature_initial_layer": ["255"],
         "hot_plate_temp": ["75"], "hot_plate_temp_initial_layer": ["75"],
         "textured_plate_temp": ["75"], "textured_plate_temp_initial_layer": ["75"],
         "fan_min_speed": ["0"], "fan_max_speed": ["20"], "overhang_fan_speed": ["60"],
