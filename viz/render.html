@@ -98,7 +98,7 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
     const c = aeroCover(.285); c.position.set(s * 1.062, .373, z); c.rotation.y = s * Math.PI / 2; scene.add(c);
   }
 
-  // placeholder number plate and the nose (dia 90 ball, 58 mm out, between the crease and the plate)
+  // placeholder number plate and the nose (dia 110 ball, 71 mm out, between the crease and the plate)
   const cv = document.createElement('canvas'); cv.width = 520; cv.height = 112; const x = cv.getContext('2d');
   x.fillStyle = '#f2f2ee'; x.fillRect(0, 0, 520, 112); x.fillStyle = '#1f3fa8'; x.fillRect(0, 0, 46, 112); x.fillStyle = '#f2c200'; x.fillRect(474, 0, 46, 112);
   x.fillStyle = '#fff'; x.font = '700 22px sans-serif'; x.fillText('P', 14, 98); x.fillStyle = '#111'; x.font = '700 80px sans-serif'; x.textAlign = 'center'; x.fillText('NATAL', 260, 86);
@@ -107,8 +107,8 @@ new THREE.GLTFLoader().load('model.glb', async gl => {
   const plate = new THREE.Mesh(new THREE.BoxGeometry(.52, .112, .006), [dark, dark, dark, dark, new THREE.MeshStandardMaterial({ map: tex, roughness: .45 }), dark]);
   plate.rotation.y = Math.PI; plate.position.set(0, .39, ph.point.z - .006); plate.castShadow = true; scene.add(plate);
   // nose: ball of dia ND cut 2/7 R below its centre (64 %), centred NDY below the bumper's upper crease line
-  // (the crease is ~13 mm above y = .61; at y = .568 a dia 86 flat base is within 0.4 mm of the bumper)
-  const ND = (+(P.get('nd') || 90)) / 1000, NDY = (+(P.get('ndy') || 42)) / 1000, NR = ND / 2, NCUT = NR * 2 / 7;
+  // (the crease is ~13 mm above y = .61; at y = .558 a dia 105 flat base is within 0.55 mm of the bumper)
+  const ND = (+(P.get('nd') || 110)) / 1000, NDY = (+(P.get('ndy') || 52)) / 1000, NR = ND / 2, NCUT = NR * 2 / 7;
   const nh = hitList(bodyMeshes, V3(0, .61 - NDY, -5), V3(0, 0, 1))[0];
   const ng = new THREE.SphereGeometry(NR, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2 + Math.asin(NCUT / NR)); ng.rotateX(-Math.PI / 2);
   const nose = new THREE.Mesh(ng, new THREE.MeshPhysicalMaterial({ color: 0xd3202e, roughness: .22, clearcoat: 1, clearcoatRoughness: .04 }));
