@@ -18,7 +18,7 @@ are **PETG**.
 
 | Preset | Parent | Nozzle (1st layer) | Bed | Fan | Max flow |
 |---|---|---|---|---|---|
-| PLA White - tesla-xmas | Elegoo PLA @ECC | 220 °C (225) | 60 °C | off 3 layers, then 60–100 %, overhangs 100 % | stock |
+| PLA White - tesla-xmas | Elegoo PLA @ECC | 220 °C (225) | 60 °C | off on layer 1, then 60–100 %, overhangs and support interface 100 % | stock |
 | PETG Clear - tesla-xmas | Elegoo PETG Translucent @ECC | 255 °C (first layer too) | 75 °C | 0–20 %, overhangs 60 %, support interface 100 %, off on layer 1 only | 15 mm³/s |
 
 - **PLA White** is the stock Elegoo profile, about 10 °C hotter for better layer bonding: the antler stands on its
@@ -57,7 +57,7 @@ The offset is a printer setting, not a preset: set it back for PLA.
 | `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 4 | 25 % gyroid sandwich, stump solid (threshold 1500 mm²) | 50 / 150, core 150 (max 15 mm³/s) | normal snug, build plate only, 30°, 3 interface layers (spacing 0.5, fan 100 %) | — |
 | `letters_*` (PLA) | Letters | 0.16mm Optimal | 0.16 | 3 | 100 % | 80 / stock | none | — (ironing on top) |
 | `pin` (PETG) | Pin | 0.12mm Fine | 0.12 | 4 | 100 % | 60 / 80 | none | 3 mm |
-| `nose` | Nose | 0.12mm Fine | 0.12 (adaptive, see below) | 3 | 10 % lightning (almost hollow), top ≥ 1 mm, concentric top | 60 / stock | none | — |
+| `nose` | Nose | 0.12mm Fine | 0.12 (adaptive, see below) | 3 | 10 % lightning (almost hollow), top ≥ 1 mm, concentric top | 60 / stock | normal snug, build plate only, 2 interface layers (spacing 0.5, fan 100 %) | — |
 | `template_*` | Templates | 0.20mm Standard | 0.20 | 2 | 100 % | stock | none | — |
 
 Parents are the "… @Elegoo CC 0.4 nozzle" system presets. All presets: first layer at 30 mm/s (infill 40 mm/s), Arachne walls, seam at the back,
@@ -91,7 +91,12 @@ Notes:
   45° cones and the pin hole is a teardrop.
 - **Letters.** Flat side down, the ironed top is the visible face. Each letter is a separate body in one file;
   it loads as one object, that is fine.
-- **Nose.** A dome steps most near its top, where the surface is almost flat. For a smooth top use variable
+- **Nose.** The underside is a shallow dish (0.58 mm at the left/right edge) that follows the bumper. Base down it
+  rests on its left and right edge; the slicer puts a thin support sheet under the middle. To take it off: let the
+  plate cool, peel the nose off, lift the sheet from one end with a thin spatula, sand crumbs with 240. Print it in
+  PLA if you can: PLA support peels off PLA much more easily than PETG off PETG. On the car the two spots that
+  touched the bed go left and right.
+  A dome steps most near its top, where the surface is almost flat. For a smooth top use variable
   layer height on the object: select the nose, *Variable layer height* (toolbar or right-click), *Adaptive*
   with quality ~0.7–0.8, then *Smooth*. The sides print thicker, the top goes down to ~0.08 mm. It is stored in
   the project, not in the preset. If the nose is painted: sand 240 → 400, filler primer, then colour and clear

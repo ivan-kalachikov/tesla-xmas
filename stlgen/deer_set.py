@@ -315,13 +315,52 @@ def pin(squeeze=0.0):
 # ================================================================ nose
 NOSE_R = 55.0                    # ball dia 110 (70 and 90 looked small on the bumper)
 NOSE_CUT = NOSE_R * 2 / 7        # cut 15.7 mm below the centre: 64 % of the ball, 71 mm tall, base dia 105
+NOSE_RB = math.sqrt(NOSE_R ** 2 - NOSE_CUT ** 2)
 # (the side at the base leans in only 17 deg from vertical: prints without support)
-# On the car: base top edge ~12 mm below the bumper's upper crease, where a dia 86 disc is within 0.4 mm of flat.
+# Bumper under the nose, measured on the car model (real scale): centre 11 mm + base radius below the upper crease,
+# the surface leans 3.8 deg (faces slightly down). Relative to its tangent plane at the centre it falls back by
+#   g(u, v) = BUMP_U u^2 + BUMP_V v^2       (u across the car, v up; fit rms 0.02 mm; radii ~2.4 m across, ~3.5 m up)
+# i.e. 0.58 mm at the left/right edge of the base, 0.39 mm at the top/bottom. The underside follows it.
+BUMP_U, BUMP_V = 2.0796e-4, 1.4133e-4
+
+
+def bump_gap(u, v):
+    return BUMP_U * u * u + BUMP_V * v * v
+
+
+def nose_skirt(nr=30, nphi=144, top=0.5):
+    """Disc of the base radius from z = -g(u, v) (the bumper) up to z = top (inside the ball)."""
+    rho = 1 - (1 - np.linspace(0, 1, nr + 1)[1:]) ** 1.5
+    phi = np.linspace(0, 2 * math.pi, nphi, endpoint=False)
+    V, F = [(0.0, 0.0, top), (0.0, 0.0, 0.0)], []
+    T, B = [], []
+    for r in rho:
+        t, b = [], []
+        for ph in phi:
+            u, v = NOSE_RB * r * math.cos(ph), NOSE_RB * r * math.sin(ph)
+            t.append(len(V)); V.append((u, v, top)); b.append(len(V)); V.append((u, v, -bump_gap(u, v)))
+        T.append(t); B.append(b)
+    n = nphi
+    for j in range(n):
+        k = (j + 1) % n
+        F.append((0, T[0][j], T[0][k])); F.append((1, B[0][k], B[0][j]))
+        for i in range(nr - 1):
+            a, b_, c, d = T[i][j], T[i][k], T[i + 1][k], T[i + 1][j]; F += [(a, d, c), (a, c, b_)]
+            a, b_, c, d = B[i][j], B[i][k], B[i + 1][k], B[i + 1][j]; F += [(a, c, d), (a, b_, c)]
+        a, b_, c, d = T[-1][j], T[-1][k], B[-1][k], B[-1][j]; F += [(a, d, c), (a, c, b_)]
+    tm = trimesh.Trimesh(np.array(V), np.array(F), process=True)
+    if tm.volume < 0:
+        tm.invert()
+    return to_mf(tm)
 
 
 def nose():
-    s = Manifold.sphere(NOSE_R, 160)
-    return s.trim_by_plane((0, 0, 1), -NOSE_CUT).translate((0, 0, NOSE_CUT))
+    """Ball cap whose underside follows the bumper. Print pose: base down, it rests on its left and right edge
+    (the deepest part of the dish), the middle is 0.58 mm up: support from the build plate fills it.
+    On the car those two bed-contact spots go left and right."""
+    s = Manifold.sphere(NOSE_R, 192).trim_by_plane((0, 0, 1), -NOSE_CUT).translate((0, 0, NOSE_CUT))
+    s = s + nose_skirt()
+    return s.translate((0, 0, bump_gap(NOSE_RB, 0)))
 
 
 # ================================================================ letters + templates

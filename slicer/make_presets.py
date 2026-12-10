@@ -68,7 +68,13 @@ PROCESS = {
         "layer_height": "0.12", "wall_loops": "3", "top_shell_layers": "8", "top_shell_thickness": "1.0",
         "bottom_shell_layers": "6", "sparse_infill_density": "10%",
         "sparse_infill_pattern": "lightning", "top_surface_pattern": "concentric",
-        "enable_support": "0", "brim_type": "no_brim", "outer_wall_speed": "60",
+        # The underside is a 0.58 mm dish (it follows the bumper): support from the build plate only, a thin sheet.
+        # It peels off because of the 0.2 mm gap, interface lines 0.5 mm apart and the interface fan at 100 %
+        # (filament presets); the face goes under the tape, rough is fine.
+        "enable_support": "1", "support_type": "normal(auto)", "support_style": "snug",
+        "support_on_build_plate_only": "1", "support_threshold_angle": "30",
+        "support_top_z_distance": "0.2", "support_interface_top_layers": "2", "support_interface_spacing": "0.5",
+        "brim_type": "no_brim", "outer_wall_speed": "60",
     }),
     "Templates": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
         "layer_height": "0.2", "wall_loops": "2", "sparse_infill_density": "100%", "internal_solid_infill_pattern": "monotonic",
@@ -85,9 +91,11 @@ FILAMENT = {
         "nozzle_temperature": ["220"], "nozzle_temperature_initial_layer": ["225"],
         "hot_plate_temp": ["60"], "hot_plate_temp_initial_layer": ["60"],
         "textured_plate_temp": ["60"], "textured_plate_temp_initial_layer": ["60"],
-        # off for 3 layers, then 60 % on long layers up to 100 % on short ones and overhangs: thin tines need it,
-        # 60 % on the big layers keeps the plug's layer bond
-        "close_fan_the_first_x_layers": ["3"], "fan_min_speed": ["60"], "fan_max_speed": ["100"],
+        # off on layer 1, then 60 % on long layers up to 100 % on short ones and overhangs: thin tines need it,
+        # 60 % on the big layers keeps the plug's layer bond. Support interface (the nose's dish) at 100 %:
+        # it bonds weakly to the part and peels off; the interface fan is ignored while the fan is held off.
+        "close_fan_the_first_x_layers": ["1"], "support_material_interface_fan_speed": ["100"],
+        "fan_min_speed": ["60"], "fan_max_speed": ["100"],
         "overhang_fan_speed": ["100"],
     }),
     # clear: hotter, little fan -> lines fuse with fewer air gaps, more see-through
