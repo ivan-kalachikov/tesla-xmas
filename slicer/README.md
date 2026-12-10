@@ -57,7 +57,7 @@ The offset is a printer setting, not a preset: set it back for PLA.
 | `base_R/L` (PETG) | Base (clear) | 0.20mm Standard | 0.20 | 4 | 25 % gyroid sandwich, stump solid (threshold 1500 mm²) | 50 / 150, core 150 (max 15 mm³/s) | normal snug, build plate only, 30°, 3 interface layers (spacing 0.5, fan 100 %) | — |
 | `letters_*` (PLA) | Letters | 0.16mm Optimal | 0.16 | 3 | 100 % | 80 / stock | none | — (ironing on top) |
 | `pin` (PETG) | Pin | 0.12mm Fine | 0.12 | 4 | 100 % | 60 / 80 | none | 3 mm |
-| `nose` | Nose | 0.12mm Fine | 0.12 (adaptive, see below) | 2 | 10 % lightning (almost hollow), top ≥ 1 mm, concentric top | 60 / stock | none | — |
+| `nose` | Nose | 0.12mm Fine | 0.12 (adaptive, see below) | 3 | 10 % lightning (almost hollow), top ≥ 1 mm, concentric top | 60 / stock | none | — |
 | `template_*` | Templates | 0.20mm Standard | 0.20 | 2 | 100 % | stock | none | — |
 
 Parents are the "… @Elegoo CC 0.4 nozzle" system presets. All presets: first layer at 30 mm/s (infill 40 mm/s), Arachne walls, seam at the back,
