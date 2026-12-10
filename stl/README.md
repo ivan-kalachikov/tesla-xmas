@@ -10,7 +10,7 @@ Slicer and filament presets for each part: `../slicer`.
 | `pin.stl` | 3 | locking pin, clear PETG (the snap arms need to flex; PLA can crack), flat side down (one spare) |
 | `nose.stl` | 1 | Ø90 ball cut 12.9 mm below the centre (64 %): 58 mm tall, base Ø86; flat side down, no support. On the car: centred, base top edge ~12 mm below the bumper's upper crease |
 | `letters_NA.stl`, `letters_AL.stl`, `letters_Feliz.stl` | 1 | white PLA, 2.6 mm, each letter a separate part, flat side down |
-| `template_left.stl`, `template_right.stl` | 1 each | any plastic, 0.8 mm (4 layers): bends to the boot lid; letters stand 1.8 mm proud of it |
+| `template_left.stl`, `template_right.stl` | 1 each | any plastic, 0.6 mm (3 layers): bends to the boot lid; letters stand 2.0 mm proud of it |
 | `preview_assembly_R.stl` | — | do not print: right antler on its base, as mounted |
 
 Fit and print checks: `python3 ../stlgen/verify.py` (bayonet: no overlap locked, while lowering and turning,
