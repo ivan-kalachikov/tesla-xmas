@@ -370,7 +370,7 @@ LET_GAP = 10.0        # from the badge edge
 LET_T = 2.6           # letter thickness (thin enough to follow the trunk lid)
 FEL_CAP = 40.0        # "Feliz" height (font cap units)
 FEL_ROT = 12.0        # rising left to right
-TPL_T, TPL_FIT, TPL_M = 0.6, 0.5, 12.0   # template: 3 layers of 0.2 (2 would leave the 3-4 mm bridges too weak)
+TPL_T, TPL_FIT, TPL_M = 0.4, 0.5, 12.0   # template: 2 layers of 0.2 (the 3-4 mm bridges are fragile: peel it gently)
 FONT_NATAL = os.path.join(HERE, '..', 'fonts', 'berkshire-swash-400.ttf')
 FONT_FELIZ = os.path.join(HERE, '..', 'fonts', 'mountains-of-christmas-latin-700.ttf')
 
