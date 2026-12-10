@@ -63,8 +63,11 @@ PROCESS = {
     # Nose: thin layers and concentric top skins so the terraces near the top of the dome stay small and round.
     # For the smoothest top also use the slicer's variable layer height (adaptive) on the object, see README.
     "Nose": ("0.12mm Fine @Elegoo CC 0.4 nozzle", {
-        "layer_height": "0.12", "wall_loops": "3", "top_shell_layers": "8", "sparse_infill_density": "15%",
-        "sparse_infill_pattern": "gyroid", "top_surface_pattern": "concentric",
+        # Decorative, almost hollow: 2 walls, lightning infill (grows only where the dome's top needs holding up),
+        # the top at least 1 mm even where adaptive layers get thin, a 0.7 mm floor for the tape.
+        "layer_height": "0.12", "wall_loops": "2", "top_shell_layers": "8", "top_shell_thickness": "1.0",
+        "bottom_shell_layers": "6", "sparse_infill_density": "10%",
+        "sparse_infill_pattern": "lightning", "top_surface_pattern": "concentric",
         "enable_support": "0", "brim_type": "no_brim", "outer_wall_speed": "60",
     }),
     "Templates": ("0.20mm Standard @Elegoo CC 0.4 nozzle", {
